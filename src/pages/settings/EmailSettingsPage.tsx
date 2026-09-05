@@ -262,7 +262,7 @@ export default function EmailSettingsPage() {
     <div className="max-w-4xl">
       <div className="flex items-start justify-between mb-6 gap-4 flex-wrap">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <Mail size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -294,7 +294,7 @@ export default function EmailSettingsPage() {
         </div>
       )}
 
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 space-y-4">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4">
         <div>
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
             Sender
@@ -328,7 +328,7 @@ export default function EmailSettingsPage() {
         </div>
       </section>
 
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
         <div>
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
             Monthly Invoice Template
@@ -369,7 +369,7 @@ export default function EmailSettingsPage() {
         </div>
       </section>
 
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">

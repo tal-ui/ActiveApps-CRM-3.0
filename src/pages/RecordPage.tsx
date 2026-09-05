@@ -329,7 +329,7 @@ export default function RecordPage() {
   const sectionCard = (section: RenderSection) => (
     <section
       key={section.title}
-      className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5"
+      className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5"
     >
       <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)] mb-4">
         {section.title}
@@ -421,10 +421,10 @@ export default function RecordPage() {
       </Link>
 
       {/* Highlights panel */}
-      <div className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6 mb-6">
+      <div className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6 mb-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center glow-mint">
+            <div className="w-12 h-12 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center glow-mint">
               <Icon size={22} strokeWidth={1.5} className="text-[var(--mint)]" />
             </div>
             <div>
@@ -506,7 +506,7 @@ export default function RecordPage() {
 
         {/* Key fields strip */}
         {highlightDefs.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-5 border-t border-[rgba(255,255,255,0.05)]">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-5 border-t border-[var(--border-soft)]">
             {highlightDefs.map((f) => (
               <div key={f.name}>
                 <p className="label-mono mb-1">{f.label}</p>

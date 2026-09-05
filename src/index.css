@@ -15,7 +15,26 @@
   /* Mint accent */
   --mint: oklch(0.75 0.14 165);
   --mint-dim: oklch(0.65 0.12 165);
-  --mint-glow: oklch(0.75 0.14 165 / 30%);
+
+  /* Accent tints — the one idiom for a translucent wash of the accent, so
+     every tint follows the accent when a preset changes it. The number is
+     the alpha (0.04 … 0.5) the wash is drawn at. Mixing with transparent is
+     premultiplied, so the colour stays the accent's own. */
+  --mint-a04: color-mix(in oklab, var(--mint) 4%, transparent);
+  --mint-a05: color-mix(in oklab, var(--mint) 5%, transparent);
+  --mint-a06: color-mix(in oklab, var(--mint) 6%, transparent);
+  --mint-a08: color-mix(in oklab, var(--mint) 8%, transparent);
+  --mint-a10: color-mix(in oklab, var(--mint) 10%, transparent);
+  --mint-a12: color-mix(in oklab, var(--mint) 12%, transparent);
+  --mint-a15: color-mix(in oklab, var(--mint) 15%, transparent);
+  --mint-a20: color-mix(in oklab, var(--mint) 20%, transparent);
+  --mint-a25: color-mix(in oklab, var(--mint) 25%, transparent);
+  --mint-a30: color-mix(in oklab, var(--mint) 30%, transparent);
+  --mint-a35: color-mix(in oklab, var(--mint) 35%, transparent);
+  --mint-a40: color-mix(in oklab, var(--mint) 40%, transparent);
+  --mint-a45: color-mix(in oklab, var(--mint) 45%, transparent);
+  --mint-a50: color-mix(in oklab, var(--mint) 50%, transparent);
+  --mint-glow: var(--mint-a30);
 
   /* Brand gradient — wide-spectrum mint (yellow-green → teal) */
   --brand-grad-from: oklch(0.8 0.12 155);
@@ -31,14 +50,35 @@
   --text-faint: oklch(0.45 0.01 260);
   --text-muted: oklch(0.38 0.01 260);
 
-  /* Semantic */
-  --primary: oklch(0.75 0.14 165);
+  /* Semantic. --primary and --ring are the accent, by reference: a preset
+     that moves --mint moves them. */
+  --primary: var(--mint);
   --primary-foreground: oklch(0.14 0.015 260);
-  --destructive: oklch(0.577 0.245 27.325);
+  --ring: var(--mint);
+
+  /* Alerts. Two reds with two jobs: --danger is the red that reads as text
+     and icons on the navy, --destructive the saturated fill behind white
+     text (the delete button, an over-budget bar). The translucent alert
+     washes derive from the fills so they, too, are one colour each. */
+  --danger: #f2697a;
+  --destructive: #e40016;
   --destructive-foreground: oklch(0.985 0 0);
+  --danger-a08: color-mix(in oklab, var(--destructive) 8%, transparent);
+  --danger-a25: color-mix(in oklab, var(--destructive) 25%, transparent);
+  --danger-a30: color-mix(in oklab, var(--destructive) 30%, transparent);
+  --warning: #d9b96a;
+  --warning-strong: #e0824a;
+  --warning-a08: color-mix(in oklab, var(--warning) 8%, transparent);
+  --warning-a20: color-mix(in oklab, var(--warning) 20%, transparent);
+  --warning-a30: color-mix(in oklab, var(--warning) 30%, transparent);
+
+  /* Edges, faintest to firmest. Every border in the app is one of these four
+     so the light theme can turn them dark: a white alpha is invisible on
+     white. */
+  --hairline: oklch(1 0 0 / 4%);
+  --border-soft: oklch(1 0 0 / 6%);
   --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.75 0.14 165);
 
   /* Charts — brand-gradient ramp (yellow-green → mint → teal), lightness
      monotonic so it stays valid for ordinal/sequential data */
@@ -62,8 +102,7 @@
 
   /* Theme-aware chrome */
   --header-bg: oklch(0.2 0.03 260 / 85%);
-  --sidebar-border: oklch(1 0 0 / 6%);
-  --hairline: oklch(1 0 0 / 4%);
+  --sidebar-border: var(--border-soft);
   --scrollbar-thumb-hover: oklch(0.37 0.04 260);
   --date-indicator-filter: invert(0.6);
   color-scheme: dark;
@@ -81,10 +120,10 @@
   --card: oklch(1 0 0);
   --muted: oklch(0.955 0.005 260);
 
-  /* Mint accent — darkened for contrast on light surfaces */
+  /* Mint accent — darkened for contrast on light surfaces. The tints and
+     the glow follow it through the references above. */
   --mint: oklch(0.58 0.13 165);
   --mint-dim: oklch(0.52 0.12 165);
-  --mint-glow: oklch(0.58 0.13 165 / 22%);
 
   /* Brand gradient — deepened for light surfaces */
   --brand-grad-from: oklch(0.52 0.12 155);
@@ -101,12 +140,20 @@
   --text-muted: oklch(0.62 0.012 260);
 
   /* Semantic */
-  --primary: oklch(0.58 0.13 165);
   --primary-foreground: oklch(0.99 0 0);
+
+  /* Alerts — deepened so they read as text on white; the dark values are
+     pastels that would fail contrast here. */
+  --danger: oklch(0.55 0.19 15);
   --destructive: oklch(0.52 0.22 27.325);
+  --warning: oklch(0.56 0.12 75);
+  --warning-strong: oklch(0.6 0.16 45);
+
+  /* Edges — dark alphas on light surfaces */
+  --hairline: oklch(0.25 0.03 260 / 7%);
+  --border-soft: oklch(0.25 0.03 260 / 9%);
   --border: oklch(0.25 0.03 260 / 12%);
   --input: oklch(0.25 0.03 260 / 20%);
-  --ring: oklch(0.58 0.13 165);
 
   /* Charts — brand-gradient ramp deepened for light surfaces */
   --chart-1: oklch(0.6 0.14 150);
@@ -117,8 +164,7 @@
 
   /* Theme-aware chrome */
   --header-bg: oklch(0.985 0.003 260 / 85%);
-  --sidebar-border: oklch(0.25 0.03 260 / 9%);
-  --hairline: oklch(0.25 0.03 260 / 7%);
+  --sidebar-border: var(--border-soft);
   --scrollbar-thumb-hover: oklch(0.78 0.01 260);
   --date-indicator-filter: invert(0);
   color-scheme: light;

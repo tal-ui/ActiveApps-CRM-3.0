@@ -107,8 +107,8 @@ export function CustomFieldInput({
                 }
                 className={`px-2.5 py-1 text-xs rounded-[var(--radius-sm)] border cursor-pointer transition-colors font-[var(--font-mono)] uppercase tracking-wider ${
                   active
-                    ? "bg-[rgba(60,201,152,0.12)] text-[var(--mint)] border-[rgba(60,201,152,0.35)]"
-                    : "text-[var(--text-faint)] border-[rgba(255,255,255,0.1)] hover:text-[var(--foreground)]"
+                    ? "bg-[var(--mint-a12)] text-[var(--mint)] border-[var(--mint-a35)]"
+                    : "text-[var(--text-faint)] border-[var(--input)] hover:text-[var(--foreground)]"
                 }`}
               >
                 {o.label}

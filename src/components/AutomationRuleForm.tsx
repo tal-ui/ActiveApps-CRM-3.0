@@ -241,7 +241,7 @@ export default function AutomationRuleForm({
         </div>
 
         {/* Trigger */}
-        <section className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] p-4">
+        <section className="bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-4">
           <p className="label-mono mb-3">When</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -287,7 +287,7 @@ export default function AutomationRuleForm({
         </section>
 
         {/* Conditions */}
-        <section className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] p-4">
+        <section className="bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-4">
           <div className="flex items-center justify-between mb-3">
             <p className="label-mono">
               And only if{" "}
@@ -397,7 +397,7 @@ export default function AutomationRuleForm({
                       onClick={() =>
                         setConditions((prev) => prev.filter((_, j) => j !== i))
                       }
-                      className="text-[var(--text-faint)] hover:text-[#F2697A] cursor-pointer transition-colors p-2"
+                      className="text-[var(--text-faint)] hover:text-[var(--danger)] cursor-pointer transition-colors p-2"
                       aria-label="Remove condition"
                     >
                       <Trash2 size={14} strokeWidth={1.5} />
@@ -410,7 +410,7 @@ export default function AutomationRuleForm({
         </section>
 
         {/* Actions */}
-        <section className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] p-4">
+        <section className="bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-4">
           <div className="flex items-center justify-between mb-3">
             <p className="label-mono">Then</p>
             <Button
@@ -426,7 +426,7 @@ export default function AutomationRuleForm({
             {actions.map((a, i) => (
               <div
                 key={i}
-                className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] p-3"
+                className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-3"
               >
                 <div className="flex items-start gap-2">
                   <Select
@@ -442,7 +442,7 @@ export default function AutomationRuleForm({
                   </Select>
                   <button
                     onClick={() => setActions((prev) => prev.filter((_, j) => j !== i))}
-                    className="text-[var(--text-faint)] hover:text-[#F2697A] cursor-pointer transition-colors p-2"
+                    className="text-[var(--text-faint)] hover:text-[var(--danger)] cursor-pointer transition-colors p-2"
                     aria-label="Remove action"
                   >
                     <Trash2 size={14} strokeWidth={1.5} />

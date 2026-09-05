@@ -170,7 +170,7 @@ export default function AttachmentsPanel({
   };
 
   return (
-    <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5">
+    <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Paperclip size={16} strokeWidth={1.5} className="text-[var(--mint)]" />
@@ -207,7 +207,7 @@ export default function AttachmentsPanel({
       ) : rows.length === 0 ? (
         <EmptyState message="No attachments yet." />
       ) : (
-        <div className="divide-y divide-[rgba(255,255,255,0.04)]">
+        <div className="divide-y divide-[var(--hairline)]">
           {rows.map((row) => (
             <div
               key={row.id}
@@ -243,7 +243,7 @@ export default function AttachmentsPanel({
                   onClick={() => setPendingDelete(row)}
                   title="Delete"
                   aria-label={`Delete ${row.file_name}`}
-                  className="p-1.5 text-[var(--text-dim)] hover:text-[#F2697A] cursor-pointer transition-colors"
+                  className="p-1.5 text-[var(--text-dim)] hover:text-[var(--danger)] cursor-pointer transition-colors"
                 >
                   <Trash2 size={15} strokeWidth={1.5} />
                 </button>

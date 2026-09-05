@@ -67,7 +67,7 @@ export default function CurrencyCalculator() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <Calculator size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -100,7 +100,7 @@ export default function CurrencyCalculator() {
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* NIS ⇄ USD headline */}
-        <div className="bg-[var(--card)] border border-[rgba(60,201,152,0.2)] rounded-[var(--radius-lg)] p-6 glow-mint">
+        <div className="bg-[var(--card)] border border-[var(--mint-a20)] rounded-[var(--radius-lg)] p-6 glow-mint">
           <p className="label-mono mb-4">NIS ⇄ USD</p>
           <div className="space-y-4">
             <div>
@@ -124,7 +124,7 @@ export default function CurrencyCalculator() {
         </div>
 
         {/* Converter */}
-        <div className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <div className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-3 items-end">
             <div className="min-w-0">
               <FieldLabel>From</FieldLabel>
@@ -169,7 +169,7 @@ export default function CurrencyCalculator() {
             />
           </div>
 
-          <div className="mt-5 bg-[var(--section-darker)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] p-5 text-center">
+          <div className="mt-5 bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-5 text-center">
             <p className="label-mono mb-1.5">
               {money(safeAmt, from)} =
             </p>
@@ -184,7 +184,7 @@ export default function CurrencyCalculator() {
       </div>
 
       {/* Quick conversions from the selected amount */}
-      <div className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6 mt-6">
+      <div className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6 mt-6">
         <p className="label-mono mb-4">
           {money(safeAmt, from)} in other currencies
         </p>
@@ -192,7 +192,7 @@ export default function CurrencyCalculator() {
           {CURRENCIES.filter((c) => c.code !== from).map((c) => (
             <div
               key={c.code}
-              className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] px-4 py-3"
+              className="bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] px-4 py-3"
             >
               <p className="text-xs text-[var(--text-faint)] mb-0.5">
                 {c.code} · {c.name}

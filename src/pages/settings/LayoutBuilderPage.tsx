@@ -100,7 +100,7 @@ function PaletteItem({ fieldName, label }: { fieldName: string; label: string })
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      className={`flex items-center gap-2 px-3 py-2 bg-[var(--navy-light)] border border-[rgba(255,255,255,0.08)] rounded-[var(--radius-sm)] text-sm text-[var(--text-mid)] cursor-grab transition-colors hover:border-[rgba(60,201,152,0.3)] hover:text-[var(--foreground)] ${
+      className={`flex items-center gap-2 px-3 py-2 bg-[var(--navy-light)] border border-[var(--border)] rounded-[var(--radius-sm)] text-sm text-[var(--text-mid)] cursor-grab transition-colors hover:border-[var(--mint-a30)] hover:text-[var(--foreground)] ${
         isDragging ? "opacity-40" : ""
       }`}
     >
@@ -138,8 +138,8 @@ function FieldChip({
         entry.span === 2 ? "col-span-full" : ""
       } ${isDragging ? "opacity-40" : ""} ${
         selected
-          ? "bg-[rgba(60,201,152,0.1)] border-[rgba(60,201,152,0.45)] text-[var(--mint)] shadow-[0_0_14px_rgba(60,201,152,0.12)]"
-          : "bg-[var(--navy-light)] border-[rgba(255,255,255,0.08)] text-[var(--text-mid)] hover:border-[rgba(60,201,152,0.25)]"
+          ? "bg-[var(--mint-a10)] border-[var(--mint-a45)] text-[var(--mint)] shadow-[0_0_14px_var(--mint-a12)]"
+          : "bg-[var(--navy-light)] border-[var(--border)] text-[var(--text-mid)] hover:border-[var(--mint-a25)]"
       } ${!entry.isVisible ? "opacity-50" : ""}`}
     >
       <span
@@ -165,7 +165,7 @@ function SectionDropZone({ sectionId, children }: { sectionId: string; children:
     <div
       ref={setNodeRef}
       className={`rounded-[var(--radius-md)] transition-colors ${
-        isOver ? "bg-[rgba(60,201,152,0.04)]" : ""
+        isOver ? "bg-[var(--mint-a04)]" : ""
       }`}
     >
       {children}
@@ -452,7 +452,7 @@ export default function LayoutBuilderPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <LayoutPanelLeft size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -499,7 +499,7 @@ export default function LayoutBuilderPage() {
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
         <div className="grid grid-cols-12 gap-5">
           {/* Palette */}
-          <aside className="col-span-3 bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-4 self-start sticky top-20">
+          <aside className="col-span-3 bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-4 self-start sticky top-20">
             <p className="label-mono mb-3">Field Palette</p>
             <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
               {paletteFields.length === 0 ? (
@@ -519,7 +519,7 @@ export default function LayoutBuilderPage() {
             {layout.sections.map((section: LayoutSection, si) => (
               <div
                 key={section.id}
-                className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-4"
+                className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-4"
               >
                 <div className="flex items-center gap-2 mb-3">
                   <Input
@@ -576,7 +576,7 @@ export default function LayoutBuilderPage() {
                       }`}
                     >
                       {section.fields.length === 0 && (
-                        <p className="col-span-full text-center text-xs text-[var(--text-faint)] border border-dashed border-[rgba(255,255,255,0.1)] rounded-[var(--radius-sm)] py-4">
+                        <p className="col-span-full text-center text-xs text-[var(--text-faint)] border border-dashed border-[var(--input)] rounded-[var(--radius-sm)] py-4">
                           Drop fields here
                         </p>
                       )}
@@ -613,7 +613,7 @@ export default function LayoutBuilderPage() {
 
           {/* Properties + related lists */}
           <aside className="col-span-3 space-y-4 self-start sticky top-20">
-            <div className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-4">
+            <div className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-4">
               <p className="label-mono mb-3">Field Properties</p>
               {selectedEntry && selected ? (
                 <div className="space-y-3.5">
@@ -665,7 +665,7 @@ export default function LayoutBuilderPage() {
               )}
             </div>
 
-            <div className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-4">
+            <div className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-4">
               <p className="label-mono mb-3">Related Lists</p>
               {layout.relatedLists.length === 0 ? (
                 <p className="text-xs text-[var(--text-faint)]">
@@ -676,7 +676,7 @@ export default function LayoutBuilderPage() {
                   {layout.relatedLists.map((rl, idx) => (
                     <div
                       key={rl.objectName}
-                      className="flex items-center gap-2 px-3 py-2 bg-[var(--navy-light)] border border-[rgba(255,255,255,0.08)] rounded-[var(--radius-sm)]"
+                      className="flex items-center gap-2 px-3 py-2 bg-[var(--navy-light)] border border-[var(--border)] rounded-[var(--radius-sm)]"
                     >
                       <button
                         onClick={() => toggleRelatedList(rl.objectName)}
@@ -720,7 +720,7 @@ export default function LayoutBuilderPage() {
 
         <DragOverlay>
           {activeDragLabel && (
-            <div className="flex items-center gap-2 px-3 py-2 bg-[var(--navy-surface)] border border-[rgba(60,201,152,0.45)] rounded-[var(--radius-sm)] text-sm text-[var(--mint)] shadow-[0_0_20px_rgba(60,201,152,0.2)]">
+            <div className="flex items-center gap-2 px-3 py-2 bg-[var(--navy-surface)] border border-[var(--mint-a45)] rounded-[var(--radius-sm)] text-sm text-[var(--mint)] shadow-[0_0_20px_var(--mint-a20)]">
               <GripVertical size={13} strokeWidth={1.5} />
               {activeDragLabel}
             </div>

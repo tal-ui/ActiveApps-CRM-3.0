@@ -126,7 +126,7 @@ export default function SlackIntegrationPage() {
     <div className="max-w-3xl">
       <div className="flex items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <Slack size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -166,13 +166,13 @@ export default function SlackIntegrationPage() {
         </div>
       )}
       {testResult && (
-        <div className="mb-4 bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--mint)]">
+        <div className="mb-4 bg-[var(--mint-a08)] border border-[var(--mint-a25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--mint)]">
           {testResult}
         </div>
       )}
 
       {/* Credentials */}
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 mb-5">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 mb-5">
         <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)] mb-4">
           Slack App Credentials
         </h3>
@@ -215,7 +215,7 @@ export default function SlackIntegrationPage() {
       </section>
 
       {/* Channel routing */}
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 mb-5">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 mb-5">
         <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)] mb-1">
           Channel Routing
         </h3>
@@ -242,7 +242,7 @@ export default function SlackIntegrationPage() {
       </section>
 
       {/* Event toggles */}
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 mb-5">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 mb-5">
         <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)] mb-4">
           Notifications
         </h3>

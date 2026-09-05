@@ -368,7 +368,7 @@ function StopTimerModal({
         {error && <ErrorNote message={error} />}
 
         {/* Elapsed */}
-        <div className="bg-[var(--section-darker)] border border-[rgba(60,201,152,0.15)] rounded-[var(--radius-md)] p-4 text-center">
+        <div className="bg-[var(--section-darker)] border border-[var(--mint-a15)] rounded-[var(--radius-md)] p-4 text-center">
           <p className="label-mono mb-1">Elapsed Time</p>
           <p className="font-[var(--font-mono)] text-3xl text-[var(--mint)]">
             {fmtElapsed(elapsedMs)}
@@ -478,7 +478,7 @@ export default function TimerWidget() {
       <>
         <button
           onClick={() => setShowStop(true)}
-          className="inline-flex items-center gap-2.5 bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.3)] rounded-[var(--radius-md)] px-3.5 py-1.5 cursor-pointer transition-all duration-300 hover:border-[rgba(60,201,152,0.5)] glow-mint"
+          className="inline-flex items-center gap-2.5 bg-[var(--mint-a08)] border border-[var(--mint-a30)] rounded-[var(--radius-md)] px-3.5 py-1.5 cursor-pointer transition-all duration-300 hover:border-[var(--mint-a50)] glow-mint"
           title="Stop timer"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--mint)] animate-pulse" />
@@ -509,7 +509,7 @@ export default function TimerWidget() {
     <>
       <button
         onClick={() => setShowStart(true)}
-        className="inline-flex items-center gap-2 bg-transparent text-[var(--text-dim)] border border-[rgba(255,255,255,0.08)] rounded-[var(--radius-md)] px-3.5 py-1.5 text-sm cursor-pointer transition-all duration-300 hover:text-[var(--mint)] hover:border-[rgba(60,201,152,0.3)]"
+        className="inline-flex items-center gap-2 bg-transparent text-[var(--text-dim)] border border-[var(--border)] rounded-[var(--radius-md)] px-3.5 py-1.5 text-sm cursor-pointer transition-all duration-300 hover:text-[var(--mint)] hover:border-[var(--mint-a30)]"
         title="Start timer"
       >
         <Timer size={15} strokeWidth={1.5} />

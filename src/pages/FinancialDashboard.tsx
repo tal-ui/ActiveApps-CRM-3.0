@@ -140,7 +140,7 @@ export default function FinancialDashboard() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <Banknote size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -167,11 +167,11 @@ export default function FinancialDashboard() {
           <div
             key={s.label}
             className={`bg-[var(--card)] border rounded-[var(--radius-lg)] p-5 ${
-              s.warn ? "border-[rgba(228,0,22,0.3)]" : "border-[rgba(255,255,255,0.06)]"
+              s.warn ? "border-[var(--danger-a30)]" : "border-[var(--border-soft)]"
             }`}
           >
             <p className="label-mono mb-2">{s.label}</p>
-            <p className={`font-[var(--font-heading)] font-bold text-2xl ${s.warn ? "text-[#F2697A]" : "text-[var(--foreground)]"}`}>
+            <p className={`font-[var(--font-heading)] font-bold text-2xl ${s.warn ? "text-[var(--danger)]" : "text-[var(--foreground)]"}`}>
               {s.value}
             </p>
             <p className="text-xs text-[var(--text-faint)] mt-1">{s.sub}</p>
@@ -181,7 +181,7 @@ export default function FinancialDashboard() {
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
         {/* Invoiced vs collected by month */}
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <div className="flex flex-wrap items-center justify-between gap-y-2 mb-5">
             <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)]">
               Invoiced vs Collected
@@ -217,7 +217,7 @@ export default function FinancialDashboard() {
         </section>
 
         {/* Aging */}
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)] mb-5">
             Invoice Aging (Outstanding Balance)
           </h3>
@@ -237,7 +237,7 @@ export default function FinancialDashboard() {
                       className="h-full rounded-full transition-all duration-700"
                       style={{
                         width: `${Math.max(2, (b.total / maxBucket) * 100)}%`,
-                        background: i === 0 ? "var(--chart-1)" : i === 1 ? "#D9B96A" : i === 2 ? "#E0824A" : "#E40016",
+                        background: i === 0 ? "var(--chart-1)" : i === 1 ? "var(--warning)" : i === 2 ? "var(--warning-strong)" : "var(--destructive)",
                       }}
                     />
                   </div>
@@ -255,7 +255,7 @@ export default function FinancialDashboard() {
       </div>
 
       {/* Top accounts */}
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
         <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)] mb-5">
           Top Accounts by Revenue
         </h3>

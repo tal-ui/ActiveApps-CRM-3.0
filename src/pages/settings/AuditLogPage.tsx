@@ -31,7 +31,7 @@ function JsonBlock({ label, value }: { label: string; value: unknown }) {
   return (
     <div className="min-w-0">
       <p className="label-mono mb-1.5">{label}</p>
-      <pre className="font-[var(--font-mono)] text-xs text-[var(--text-mid)] bg-[var(--section-darker)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] p-3 overflow-x-auto max-h-64">
+      <pre className="font-[var(--font-mono)] text-xs text-[var(--text-mid)] bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-3 overflow-x-auto max-h-64">
         {JSON.stringify(value, null, 2)}
       </pre>
     </div>
@@ -82,7 +82,7 @@ export default function AuditLogPage() {
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+        <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
           <ScrollText size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
         </div>
         <div>
@@ -105,7 +105,7 @@ export default function AuditLogPage() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-wrap items-end gap-4 bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-4 mb-6">
+      <div className="flex flex-wrap items-end gap-4 bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-4 mb-6">
         <div>
           <p className="label-mono mb-1.5">Entity</p>
           <Select
@@ -151,7 +151,7 @@ export default function AuditLogPage() {
       ) : rows.length === 0 ? (
         <EmptyState message="No audit entries match. Admin actions in Setup are recorded here." />
       ) : (
-        <div className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5">
+        <div className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5">
           <div className="space-y-1">
             {rows.map((r) => {
               const isOpen = expanded === r.id;
@@ -159,7 +159,7 @@ export default function AuditLogPage() {
               return (
                 <div
                   key={r.id}
-                  className="border-b border-[rgba(255,255,255,0.05)] last:border-0"
+                  className="border-b border-[var(--border-soft)] last:border-0"
                 >
                   <button
                     type="button"
@@ -178,7 +178,7 @@ export default function AuditLogPage() {
                     <span className="font-[var(--font-mono)] text-xs text-[var(--text-faint)] w-36 shrink-0">
                       {fmtDateTime(r.created_at)}
                     </span>
-                    <span className="inline-flex border border-[rgba(60,201,152,0.2)] bg-[rgba(60,201,152,0.08)] text-[var(--mint)] font-[var(--font-mono)] text-[0.62rem] uppercase tracking-[0.13em] px-2 py-0.5 rounded-[var(--radius-sm)] shrink-0">
+                    <span className="inline-flex border border-[var(--mint-a20)] bg-[var(--mint-a08)] text-[var(--mint)] font-[var(--font-mono)] text-[0.62rem] uppercase tracking-[0.13em] px-2 py-0.5 rounded-[var(--radius-sm)] shrink-0">
                       {titleCase(r.action)}
                     </span>
                     <span className="text-sm text-[var(--text-light)] truncate flex-1">
@@ -200,7 +200,7 @@ export default function AuditLogPage() {
           </div>
 
           {pageCount > 1 && (
-            <div className="flex items-center justify-between mt-4 pt-3 border-t border-[rgba(255,255,255,0.05)]">
+            <div className="flex items-center justify-between mt-4 pt-3 border-t border-[var(--border-soft)]">
               <span className="label-mono">
                 page {page + 1} of {pageCount}
               </span>

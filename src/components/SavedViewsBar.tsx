@@ -49,9 +49,9 @@ function normalizeConfig(config: Partial<ViewConfig> | null | undefined): ViewCo
 const chipBase =
   "shrink-0 inline-flex items-center gap-1.5 border rounded-full px-3 py-1 text-xs cursor-pointer transition-colors";
 const chipActive =
-  "bg-[rgba(60,201,152,0.08)] border-[rgba(60,201,152,0.25)] text-[var(--mint)] font-medium";
+  "bg-[var(--mint-a08)] border-[var(--mint-a25)] text-[var(--mint)] font-medium";
 const chipIdle =
-  "bg-transparent border-[rgba(255,255,255,0.12)] text-[var(--text-mid)] hover:border-[rgba(60,201,152,0.25)] hover:text-[var(--foreground)]";
+  "bg-transparent border-[var(--input)] text-[var(--text-mid)] hover:border-[var(--mint-a25)] hover:text-[var(--foreground)]";
 
 export default function SavedViewsBar({
   object,
@@ -219,7 +219,7 @@ export default function SavedViewsBar({
                 e.stopPropagation();
                 setDeleteTarget(v);
               }}
-              className={`text-[var(--text-dim)] hover:text-[#F2697A] cursor-pointer transition-opacity shrink-0 ${
+              className={`text-[var(--text-dim)] hover:text-[var(--danger)] cursor-pointer transition-opacity shrink-0 ${
                 activeId === v.id ? "opacity-100" : "opacity-0 group-hover:opacity-100"
               }`}
               aria-label={`Delete view ${v.name}`}

@@ -27,13 +27,13 @@ export function Button({
     "inline-flex items-center gap-2 font-medium text-sm px-4 py-2 rounded-[var(--radius-md)] cursor-pointer transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-[var(--ring)] focus:ring-offset-2 focus:ring-offset-[var(--background)] disabled:opacity-50 disabled:cursor-not-allowed";
   const variants: Record<ButtonVariant, string> = {
     primary:
-      "bg-[var(--mint)] text-[var(--primary-foreground)] hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(60,201,152,0.3)]",
+      "bg-[var(--mint)] text-[var(--primary-foreground)] hover:scale-[1.02] hover:shadow-[0_0_30px_var(--mint-a30)]",
     ghost:
-      "bg-transparent text-[var(--mint)] border border-[rgba(60,201,152,0.25)] hover:bg-[rgba(60,201,152,0.08)] hover:border-[rgba(60,201,152,0.4)]",
+      "bg-transparent text-[var(--mint)] border border-[var(--mint-a25)] hover:bg-[var(--mint-a08)] hover:border-[var(--mint-a40)]",
     destructive:
       "bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90",
     subtle:
-      "bg-[var(--navy-surface)] text-[var(--text-light)] border border-[rgba(255,255,255,0.06)] hover:border-[rgba(60,201,152,0.25)] hover:text-[var(--foreground)]",
+      "bg-[var(--navy-surface)] text-[var(--text-light)] border border-[var(--border-soft)] hover:border-[var(--mint-a25)] hover:text-[var(--foreground)]",
   };
   return (
     <button className={`${base} ${variants[variant]} ${className}`} {...props}>
@@ -45,7 +45,7 @@ export function Button({
 /* ---------- Form controls ---------- */
 
 const inputClasses =
-  "w-full bg-[var(--section-darker)] text-[var(--foreground)] border border-[rgba(255,255,255,0.12)] rounded-[var(--radius-md)] px-3.5 py-2.5 text-sm placeholder:text-[var(--text-faint)] transition-all duration-300 focus:outline-none focus:border-[var(--mint)] focus:ring-2 focus:ring-[var(--mint-glow)]";
+  "w-full bg-[var(--section-darker)] text-[var(--foreground)] border border-[var(--input)] rounded-[var(--radius-md)] px-3.5 py-2.5 text-sm placeholder:text-[var(--text-faint)] transition-all duration-300 focus:outline-none focus:border-[var(--mint)] focus:ring-2 focus:ring-[var(--mint-glow)]";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClasses} ${props.className ?? ""}`} />;
@@ -130,12 +130,12 @@ export function Toggle({
 export function Badge({ value }: { value: string }) {
   const tone = badgeTone(value);
   const tones = {
-    mint: "bg-[rgba(60,201,152,0.1)] text-[var(--mint)] border-[rgba(60,201,152,0.2)]",
+    mint: "bg-[var(--mint-a10)] text-[var(--mint)] border-[var(--mint-a20)]",
     neutral:
-      "bg-[rgba(255,255,255,0.04)] text-[var(--text-mid)] border-[rgba(255,255,255,0.08)]",
-    warn: "bg-[rgba(220,180,80,0.08)] text-[#D9B96A] border-[rgba(220,180,80,0.2)]",
+      "bg-[var(--hairline)] text-[var(--text-mid)] border-[var(--border)]",
+    warn: "bg-[var(--warning-a08)] text-[var(--warning)] border-[var(--warning-a20)]",
     danger:
-      "bg-[rgba(228,0,22,0.08)] text-[#F2697A] border-[rgba(228,0,22,0.25)]",
+      "bg-[var(--danger-a08)] text-[var(--danger)] border-[var(--danger-a25)]",
   } as const;
   return (
     <span
@@ -197,7 +197,7 @@ export function Modal({
       }}
     >
       <div
-        className={`bg-[var(--card)] border border-[rgba(255,255,255,0.08)] rounded-[var(--radius-xl)] p-7 mx-4 sm:mx-auto my-[4vh] sm:my-[8vh] shadow-[0_0_60px_rgba(60,201,152,0.05)] ${
+        className={`bg-[var(--card)] border border-[var(--border)] rounded-[var(--radius-xl)] p-7 mx-4 sm:mx-auto my-[4vh] sm:my-[8vh] shadow-[0_0_60px_var(--mint-a05)] ${
           wide ? "max-w-3xl" : "max-w-xl"
         }`}
       >
@@ -271,9 +271,9 @@ export function EmptyState({ message }: { message: string }) {
   return (
     <div className="text-center py-12">
       <div className="flex items-center justify-center gap-4 mb-4">
-        <div className="h-px w-16 bg-gradient-to-r from-transparent to-[rgba(60,201,152,0.2)]" />
+        <div className="h-px w-16 bg-gradient-to-r from-transparent to-[var(--mint-a20)]" />
         <div className="w-2.5 h-2.5 rotate-45 border border-[var(--mint)]" />
-        <div className="h-px w-16 bg-gradient-to-l from-transparent to-[rgba(60,201,152,0.2)]" />
+        <div className="h-px w-16 bg-gradient-to-l from-transparent to-[var(--mint-a20)]" />
       </div>
       <p className="text-[var(--text-dim)] text-sm">{message}</p>
     </div>
@@ -282,7 +282,7 @@ export function EmptyState({ message }: { message: string }) {
 
 export function ErrorNote({ message }: { message: string }) {
   return (
-    <div className="bg-[rgba(228,0,22,0.08)] border border-[rgba(228,0,22,0.25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[#F2697A]">
+    <div className="bg-[var(--danger-a08)] border border-[var(--danger-a25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--danger)]">
       {message}
     </div>
   );

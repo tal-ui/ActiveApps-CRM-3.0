@@ -39,7 +39,7 @@ function fmtBytes(n: number): string {
 
 function Warning({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex items-start gap-2 text-xs text-[#D9B96A]">
+    <p className="flex items-start gap-2 text-xs text-[var(--warning)]">
       <AlertTriangle size={13} strokeWidth={2} className="mt-0.5 shrink-0" />
       <span>{children}</span>
     </p>
@@ -307,7 +307,7 @@ export default function SummaryEmailModal({
             </div>
 
             {!issued && !manualTaxPdf && (
-              <div className="rounded-[var(--radius-md)] border border-[rgba(217,185,106,0.3)] bg-[rgba(217,185,106,0.06)] p-3 space-y-2">
+              <div className="rounded-[var(--radius-md)] border border-[var(--warning-a30)] bg-[var(--warning-a08)] p-3 space-y-2">
                 <Warning>
                   This invoice has no tax document yet, and the subject line
                   quotes its number. Issue it from the invoice first — or attach
@@ -345,7 +345,7 @@ export default function SummaryEmailModal({
                               : [...splitAddresses(v), c.email].join(", "),
                           )
                         }
-                        className="text-xs px-2 py-1 rounded-full border border-[rgba(255,255,255,0.1)] text-[var(--text-mid)] hover:text-[var(--mint)]"
+                        className="text-xs px-2 py-1 rounded-full border border-[var(--input)] text-[var(--text-mid)] hover:text-[var(--mint)]"
                       >
                         + {c.name || c.email}
                       </button>
@@ -381,7 +381,7 @@ export default function SummaryEmailModal({
             </div>
 
             {/* Attachments */}
-            <div className="rounded-[var(--radius-md)] border border-[rgba(255,255,255,0.06)] p-4 space-y-2">
+            <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] p-4 space-y-2">
               <p className="label-mono flex items-center gap-2">
                 <Paperclip size={12} strokeWidth={2} />
                 Attachments
@@ -534,7 +534,7 @@ export default function SummaryEmailModal({
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.05)] rounded-[var(--radius-md)] p-3">
+    <div className="bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-3">
       <p className="label-mono mb-1">{label}</p>
       <p className="font-[var(--font-mono)] text-sm text-[var(--foreground)]">
         {value}

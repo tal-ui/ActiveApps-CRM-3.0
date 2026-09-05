@@ -44,7 +44,7 @@ function BoardCard({
       {...attributes}
       {...listeners}
       onClick={onOpen}
-      className={`bg-[var(--navy-surface)] border border-[rgba(255,255,255,0.08)] rounded-[var(--radius-md)] p-3 cursor-pointer transition-colors hover:border-[rgba(60,201,152,0.3)] ${
+      className={`bg-[var(--navy-surface)] border border-[var(--border)] rounded-[var(--radius-md)] p-3 cursor-pointer transition-colors hover:border-[var(--mint-a30)] ${
         isDragging ? "opacity-40" : ""
       }`}
     >
@@ -71,13 +71,13 @@ function BoardColumn({
   const muted = tone === "muted";
   return (
     <div
-      className={`flex-1 min-w-[264px] flex flex-col bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] ${
+      className={`flex-1 min-w-[264px] flex flex-col bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] ${
         muted ? "opacity-70" : ""
       }`}
     >
       <div
-        className={`px-3.5 py-3 border-b border-[rgba(255,255,255,0.06)] rounded-t-[var(--radius-lg)] ${
-          positive ? "bg-[rgba(60,201,152,0.06)]" : ""
+        className={`px-3.5 py-3 border-b border-[var(--border-soft)] rounded-t-[var(--radius-lg)] ${
+          positive ? "bg-[var(--mint-a06)]" : ""
         }`}
       >
         <div className={`flex items-center justify-between gap-2 ${meta ? "mb-1" : ""}`}>
@@ -99,7 +99,7 @@ function BoardColumn({
       <div
         ref={setNodeRef}
         className={`flex-1 p-2.5 space-y-2.5 rounded-b-[var(--radius-lg)] transition-colors ${
-          isOver ? "bg-[rgba(60,201,152,0.04)]" : ""
+          isOver ? "bg-[var(--mint-a04)]" : ""
         }`}
       >
         {children}
@@ -202,7 +202,7 @@ export default function KanbanBoard<T extends { id: string }>({
               meta={columnMeta?.(colItems, col)}
             >
               {colItems.length === 0 ? (
-                <div className="border border-dashed border-[rgba(255,255,255,0.1)] rounded-[var(--radius-sm)] py-6 text-center">
+                <div className="border border-dashed border-[var(--input)] rounded-[var(--radius-sm)] py-6 text-center">
                   <span className="label-mono">{emptyLabel}</span>
                 </div>
               ) : (

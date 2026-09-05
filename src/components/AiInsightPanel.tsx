@@ -73,7 +73,7 @@ export default function AiInsightPanel({
   }
 
   return (
-    <div className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 mb-6">
+    <div className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 mb-6">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -102,7 +102,7 @@ export default function AiInsightPanel({
           ) : (
             <>
               {errorKind === "not_configured" && (
-                <div className="bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--text-mid)]">
+                <div className="bg-[var(--mint-a08)] border border-[var(--mint-a25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--text-mid)]">
                   The AI assistant isn't configured yet.{" "}
                   {isAdmin && (
                     <Link
@@ -129,7 +129,7 @@ export default function AiInsightPanel({
                       <p className="label-mono">Risks</p>
                       {result.risks.map((risk, i) => (
                         <div key={i} className="flex items-start gap-2.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#D9B96A] mt-1.5 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--warning)] mt-1.5 shrink-0" />
                           <p className="text-sm text-[var(--text-mid)]">
                             {risk}
                           </p>
@@ -154,7 +154,7 @@ export default function AiInsightPanel({
                       </ol>
                     </div>
                   )}
-                  <div className="flex flex-wrap items-center gap-3 border-t border-[rgba(255,255,255,0.06)] pt-3 mt-4">
+                  <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-soft)] pt-3 mt-4">
                     <span className="label-mono">
                       {fmtDateTime(result.generatedAt)} · {result.model}
                     </span>

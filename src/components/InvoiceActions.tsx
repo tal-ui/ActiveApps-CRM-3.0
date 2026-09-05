@@ -189,7 +189,7 @@ export default function InvoiceActions({
         </div>
       )}
       {note && (
-        <div className="w-full order-last bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--mint)]">
+        <div className="w-full order-last bg-[var(--mint-a08)] border border-[var(--mint-a25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--mint)]">
           {note}
         </div>
       )}

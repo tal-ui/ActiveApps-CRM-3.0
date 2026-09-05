@@ -83,7 +83,7 @@ export default function ActivityTimeline({
   }
 
   return (
-    <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5">
+    <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5">
       <div className="flex items-center gap-2.5 mb-4">
         <MessageSquare size={16} strokeWidth={1.5} className="text-[var(--mint)]" />
         <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
@@ -95,7 +95,7 @@ export default function ActivityTimeline({
       {/* Quick log form */}
       <form
         onSubmit={onSubmit}
-        className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.04)] rounded-[var(--radius-md)] p-4 mb-5 space-y-3"
+        className="bg-[var(--section-darker)] border border-[var(--hairline)] rounded-[var(--radius-md)] p-4 mb-5 space-y-3"
       >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
@@ -140,9 +140,9 @@ export default function ActivityTimeline({
             return (
               <li
                 key={a.id}
-                className="flex gap-3 group border-b border-[rgba(255,255,255,0.04)] last:border-b-0 pb-3 last:pb-0"
+                className="flex gap-3 group border-b border-[var(--hairline)] last:border-b-0 pb-3 last:pb-0"
               >
-                <div className="w-8 h-8 shrink-0 rounded-[var(--radius-sm)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.15)] flex items-center justify-center">
+                <div className="w-8 h-8 shrink-0 rounded-[var(--radius-sm)] bg-[var(--mint-a08)] border border-[var(--mint-a15)] flex items-center justify-center">
                   <Icon size={14} strokeWidth={1.5} className="text-[var(--mint)]" />
                 </div>
                 <div className="flex-1 min-w-0">

@@ -249,7 +249,7 @@ export default function InvoicingSettingsPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <Receipt size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -281,7 +281,7 @@ export default function InvoicingSettingsPage() {
         </div>
       )}
 
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 space-y-4">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4">
         <div>
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
             Invoicing (Israel)
@@ -358,13 +358,13 @@ export default function InvoicingSettingsPage() {
             />
           </div>
         </div>
-        <p className="text-xs text-[#D9B96A]">
+        <p className="text-xs text-[var(--warning)]">
           Enter these in Latin characters: the PDF engine's built-in fonts have
           no Hebrew glyphs, so Hebrew text here will not render in the document.
         </p>
       </section>
 
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
         <div className="flex items-center justify-between">
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
             Green Invoice (חשבונית ירוקה)
@@ -387,7 +387,7 @@ export default function InvoicingSettingsPage() {
         )}
         {giError && <ErrorNote message={giError} />}
         {giNote && (
-          <div className="bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--mint)]">
+          <div className="bg-[var(--mint-a08)] border border-[var(--mint-a25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--mint)]">
             {giNote}
           </div>
         )}

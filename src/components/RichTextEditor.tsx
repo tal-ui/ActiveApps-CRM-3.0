@@ -72,8 +72,8 @@ export default function RichTextEditor({
   }
 
   return (
-    <div className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.12)] rounded-[var(--radius-md)] focus-within:border-[var(--mint)] focus-within:ring-2 focus-within:ring-[var(--mint-glow)] transition-all duration-300 overflow-hidden">
-      <div className="flex items-center gap-0.5 px-1.5 py-1 border-b border-[rgba(255,255,255,0.08)]">
+    <div className="bg-[var(--section-darker)] border border-[var(--input)] rounded-[var(--radius-md)] focus-within:border-[var(--mint)] focus-within:ring-2 focus-within:ring-[var(--mint-glow)] transition-all duration-300 overflow-hidden">
+      <div className="flex items-center gap-0.5 px-1.5 py-1 border-b border-[var(--border)]">
         {TOOLS.map((t) => (
           <button
             key={t.cmd}

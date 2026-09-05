@@ -97,7 +97,7 @@ export default function InlineCell({
         }}
         aria-label={`Toggle ${field.label}`}
         title={error || undefined}
-        className={`cursor-pointer disabled:opacity-50 ${error ? "text-[#F2697A]" : ""}`}
+        className={`cursor-pointer disabled:opacity-50 ${error ? "text-[var(--danger)]" : ""}`}
       >
         {raw ? (
           <Check size={16} strokeWidth={2} className="text-[var(--mint)]" />
@@ -112,7 +112,7 @@ export default function InlineCell({
     return (
       <div
         className={`group/cell flex items-center gap-1.5 min-w-0 ${
-          error ? "rounded ring-1 ring-[#F2697A]" : ""
+          error ? "rounded ring-1 ring-[var(--danger)]" : ""
         }`}
         title={error || undefined}
       >

@@ -293,7 +293,7 @@ export default function InvoiceGenerator({
         ) : entries && preview ? (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.05)] rounded-[var(--radius-md)] p-4 text-center">
+              <div className="bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-4 text-center">
                 <p className="label-mono mb-1">Hours</p>
                 <p className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
                   {fmtHours(preview.hours)}
@@ -302,7 +302,7 @@ export default function InvoiceGenerator({
                   {entries.length} {entries.length === 1 ? "entry" : "entries"}
                 </p>
               </div>
-              <div className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.05)] rounded-[var(--radius-md)] p-4 text-center">
+              <div className="bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-4 text-center">
                 <p className="label-mono mb-1">Projects</p>
                 <p className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
                   {preview.projectIds.length}
@@ -311,7 +311,7 @@ export default function InvoiceGenerator({
                   on one invoice
                 </p>
               </div>
-              <div className="bg-[var(--section-darker)] border border-[rgba(255,255,255,0.05)] rounded-[var(--radius-md)] p-4 text-center">
+              <div className="bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-4 text-center">
                 <p className="label-mono mb-1">
                   {discount > 0 ? `Less ${discount}%` : `VAT ${preview.taxRate}%`}
                 </p>
@@ -326,7 +326,7 @@ export default function InvoiceGenerator({
                   </p>
                 )}
               </div>
-              <div className="bg-[var(--section-darker)] border border-[rgba(60,201,152,0.2)] rounded-[var(--radius-md)] p-4 text-center glow-mint">
+              <div className="bg-[var(--section-darker)] border border-[var(--mint-a20)] rounded-[var(--radius-md)] p-4 text-center glow-mint">
                 <p className="label-mono mb-1">Invoice Total</p>
                 <p className="font-[var(--font-heading)] font-bold text-xl text-[var(--mint)]">
                   {fmtCurrency(preview.total, currency)}
@@ -334,7 +334,7 @@ export default function InvoiceGenerator({
               </div>
             </div>
 
-            <div className="rounded-[var(--radius-md)] border border-[rgba(255,255,255,0.06)] p-4 space-y-1.5">
+            <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] p-4 space-y-1.5">
               <p className="label-mono mb-2">Covers work on</p>
               {preview.projectIds.map((id) => (
                 <p key={id} className="text-sm text-[var(--text-light)]">

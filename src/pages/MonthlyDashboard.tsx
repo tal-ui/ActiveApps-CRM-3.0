@@ -175,7 +175,7 @@ export default function MonthlyDashboard() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <CalendarRange size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -194,7 +194,7 @@ export default function MonthlyDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
         {stats.map((s) => (
-          <div key={s.label} className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5">
+          <div key={s.label} className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5">
             <p className="label-mono mb-2">{s.label}</p>
             <p className="font-[var(--font-heading)] font-bold text-2xl text-[var(--foreground)]">{s.value}</p>
           </div>
@@ -203,7 +203,7 @@ export default function MonthlyDashboard() {
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
         {/* Hours by project */}
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)] mb-5">
             Hours by Project
           </h3>
@@ -226,7 +226,7 @@ export default function MonthlyDashboard() {
         </section>
 
         {/* Hours by team member */}
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)] mb-5">
             Hours by Team Member
           </h3>
@@ -246,7 +246,7 @@ export default function MonthlyDashboard() {
               ))}
             </div>
           )}
-          <div className="flex items-center gap-6 mt-5 pt-4 border-t border-[rgba(255,255,255,0.05)]">
+          <div className="flex items-center gap-6 mt-5 pt-4 border-t border-[var(--border-soft)]">
             <span className="text-xs text-[var(--text-faint)]">
               Billable <span className="text-[var(--mint)] font-[var(--font-mono)]">{fmtHours(view.billable)}</span>
             </span>
@@ -258,7 +258,7 @@ export default function MonthlyDashboard() {
       </div>
 
       {/* Budget vs actual */}
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
         <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)] mb-5">
           Budget vs Actual Hours (Active Projects)
         </h3>
@@ -277,7 +277,7 @@ export default function MonthlyDashboard() {
                   <div key={p.id}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-sm text-[var(--text-mid)] truncate">{p.name}</span>
-                      <span className={`font-[var(--font-mono)] text-xs ${over ? "text-[#F2697A]" : "text-[var(--text-light)]"}`}>
+                      <span className={`font-[var(--font-mono)] text-xs ${over ? "text-[var(--danger)]" : "text-[var(--text-light)]"}`}>
                         {fmtHours(used)} / {fmtHours(budget)}
                       </span>
                     </div>
@@ -286,7 +286,7 @@ export default function MonthlyDashboard() {
                         className="h-full rounded-full transition-all duration-700"
                         style={{
                           width: `${Math.max(2, pct)}%`,
-                          background: over ? "#E40016" : "var(--mint)",
+                          background: over ? "var(--destructive)" : "var(--mint)",
                         }}
                       />
                     </div>

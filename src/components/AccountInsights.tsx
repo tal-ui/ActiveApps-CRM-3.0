@@ -79,8 +79,8 @@ export default function AccountInsights({ accountId }: { accountId: string }) {
           key={it.label}
           className={`bg-[var(--card)] border rounded-[var(--radius-lg)] p-4 ${
             it.warn
-              ? "border-[rgba(220,180,80,0.3)]"
-              : "border-[rgba(255,255,255,0.06)]"
+              ? "border-[var(--warning-a30)]"
+              : "border-[var(--border-soft)]"
           }`}
         >
           <p className="label-mono mb-1.5">{it.label}</p>

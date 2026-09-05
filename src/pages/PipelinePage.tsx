@@ -59,7 +59,7 @@ function DealCardBody({
         <span className="font-[var(--font-mono)] text-xs text-[var(--mint)]">
           {fmtCurrency(opp.amount, opp.currency || undefined)}
         </span>
-        <span className={`text-xs ${overdue ? "text-[#F2697A]" : "text-[var(--text-dim)]"}`}>
+        <span className={`text-xs ${overdue ? "text-[var(--danger)]" : "text-[var(--text-dim)]"}`}>
           {fmtDate(opp.close_date)}
         </span>
       </div>
@@ -142,7 +142,7 @@ export default function PipelinePage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <Kanban size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -209,7 +209,7 @@ export default function PipelinePage() {
             <DealCardBody opp={o} accountName={maps.accounts?.[o.account_id]} />
           )}
           renderOverlay={(o) => (
-            <div className="w-60 bg-[var(--navy-surface)] border border-[rgba(60,201,152,0.45)] rounded-[var(--radius-md)] p-3 shadow-[0_0_20px_rgba(60,201,152,0.2)]">
+            <div className="w-60 bg-[var(--navy-surface)] border border-[var(--mint-a45)] rounded-[var(--radius-md)] p-3 shadow-[0_0_20px_var(--mint-a20)]">
               <p className="text-sm font-medium text-[var(--foreground)] truncate">{o.name}</p>
               <p className="font-[var(--font-mono)] text-xs text-[var(--mint)] mt-1">
                 {fmtCurrency(o.amount, o.currency || undefined)}

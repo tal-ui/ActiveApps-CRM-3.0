@@ -276,7 +276,7 @@ function FieldModal({
             {isEdit &&
               (confirmDelete ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#F2697A]">
+                  <span className="text-xs text-[var(--danger)]">
                     Deletes field + all its values.
                   </span>
                   <Button
@@ -329,7 +329,7 @@ export default function CustomFieldsPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <SlidersHorizontal
               size={20}
               strokeWidth={1.5}
@@ -370,10 +370,10 @@ export default function CustomFieldsPage() {
           message={`No custom fields on ${OBJECTS[objectName].plural} yet. Create the first one.`}
         />
       ) : (
-        <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[rgba(255,255,255,0.06)]">
+        <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border-soft)]">
           <table className="w-full">
             <thead>
-              <tr className="bg-[var(--section-darker)] border-b border-[rgba(255,255,255,0.06)]">
+              <tr className="bg-[var(--section-darker)] border-b border-[var(--border-soft)]">
                 {["Label", "API Name", "Type", "Required", "Status"].map((h) => (
                   <th
                     key={h}
@@ -389,7 +389,7 @@ export default function CustomFieldsPage() {
                 <tr
                   key={f.id}
                   onClick={() => setEditing(f)}
-                  className="border-b border-[rgba(255,255,255,0.04)] last:border-b-0 cursor-pointer transition-colors duration-200 hover:bg-[var(--navy-surface)]"
+                  className="border-b border-[var(--hairline)] last:border-b-0 cursor-pointer transition-colors duration-200 hover:bg-[var(--navy-surface)]"
                 >
                   <td className="px-4 py-3 text-sm text-[var(--text-light)]">
                     {f.label}

@@ -193,12 +193,12 @@ export default function WebhookForm({
               {events.map((e) => (
                 <span
                   key={e}
-                  className="inline-flex items-center gap-1.5 bg-[var(--navy-surface)] border border-[rgba(255,255,255,0.12)] rounded-full px-3 py-1 font-[var(--font-mono)] text-xs text-[var(--text-mid)]"
+                  className="inline-flex items-center gap-1.5 bg-[var(--navy-surface)] border border-[var(--input)] rounded-full px-3 py-1 font-[var(--font-mono)] text-xs text-[var(--text-mid)]"
                 >
                   {e}
                   <button
                     onClick={() => setEvents((prev) => prev.filter((x) => x !== e))}
-                    className="text-[var(--text-dim)] hover:text-[#F2697A] cursor-pointer"
+                    className="text-[var(--text-dim)] hover:text-[var(--danger)] cursor-pointer"
                     aria-label={`Remove ${e}`}
                   >
                     ×

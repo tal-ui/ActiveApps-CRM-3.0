@@ -182,7 +182,7 @@ export default function RelatedList({
   const isNavObject = !!childDef.inNav;
 
   return (
-    <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5">
+    <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
           <Icon size={16} strokeWidth={1.5} className="text-[var(--mint)]" />

@@ -115,7 +115,7 @@ export default function SearchableSelect({
         onClick={() => (open ? close() : setOpen(true))}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="w-full bg-[var(--section-darker)] border border-[rgba(255,255,255,0.12)] rounded-[var(--radius-md)] px-3.5 py-2.5 text-sm text-left cursor-pointer transition-all duration-300 focus:outline-none focus:border-[var(--mint)] focus:ring-2 focus:ring-[var(--mint-glow)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+        className="w-full bg-[var(--section-darker)] border border-[var(--input)] rounded-[var(--radius-md)] px-3.5 py-2.5 text-sm text-left cursor-pointer transition-all duration-300 focus:outline-none focus:border-[var(--mint)] focus:ring-2 focus:ring-[var(--mint-glow)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
       >
         <span
           className={`flex-1 truncate ${
@@ -148,8 +148,8 @@ export default function SearchableSelect({
       </button>
 
       {open && (
-        <div className="absolute z-20 mt-1 w-full bg-[var(--card)] border border-[rgba(255,255,255,0.1)] rounded-[var(--radius-md)] shadow-[0_12px_40px_rgba(0,0,0,0.45)] overflow-hidden">
-          <div className="relative border-b border-[rgba(255,255,255,0.06)]">
+        <div className="absolute z-20 mt-1 w-full bg-[var(--card)] border border-[var(--input)] rounded-[var(--radius-md)] shadow-[0_12px_40px_rgba(0,0,0,0.45)] overflow-hidden">
+          <div className="relative border-b border-[var(--border-soft)]">
             <Search
               size={14}
               strokeWidth={1.5}

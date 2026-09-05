@@ -29,7 +29,7 @@ export default function QuickActions() {
               onClick={() => setCreating(object)}
               title={`New ${def.singular}`}
               aria-label={`New ${def.singular}`}
-              className="relative flex items-center justify-center h-9 w-9 rounded-[var(--radius-md)] border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--mint)] hover:bg-[var(--navy-surface)] hover:border-[color-mix(in_oklab,var(--mint)_25%,transparent)] cursor-pointer transition-colors"
+              className="relative flex items-center justify-center h-9 w-9 rounded-[var(--radius-md)] border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--mint)] hover:bg-[var(--navy-surface)] hover:border-[var(--mint-a25)] cursor-pointer transition-colors"
             >
               <Icon size={15} strokeWidth={1.5} />
               <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[var(--mint)] text-[var(--primary-foreground)] text-[9px] font-bold leading-none flex items-center justify-center">

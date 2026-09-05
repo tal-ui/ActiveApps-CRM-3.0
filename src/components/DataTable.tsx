@@ -32,10 +32,10 @@ export default function DataTable({
   const [editingCell, setEditingCell] = useState<string | null>(null);
 
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[rgba(255,255,255,0.06)]">
+    <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border-soft)]">
       <table className="w-full">
         <thead>
-          <tr className="bg-[var(--section-darker)] border-b border-[rgba(255,255,255,0.06)]">
+          <tr className="bg-[var(--section-darker)] border-b border-[var(--border-soft)]">
             {columns.map((c) => (
               <th
                 key={c.name}
@@ -59,7 +59,7 @@ export default function DataTable({
             <tr
               key={String(row.id)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={`border-b border-[rgba(255,255,255,0.04)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--navy-surface)] ${
+              className={`border-b border-[var(--hairline)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--navy-surface)] ${
                 onRowClick ? "cursor-pointer" : ""
               }`}
             >

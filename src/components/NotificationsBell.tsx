@@ -147,8 +147,8 @@ export default function NotificationsBell() {
               onMouseDown={() => setOpen(false)}
               aria-hidden="true"
             />
-            <div className="fixed z-50 inset-x-2 top-14 sm:inset-x-auto sm:right-4 sm:top-16 sm:w-96 max-h-[70vh] flex flex-col bg-[var(--card)] border border-[rgba(255,255,255,0.08)] rounded-[var(--radius-xl)] shadow-[0_0_60px_rgba(60,201,152,0.05)] overflow-hidden">
-              <div className="px-4 py-3 border-b border-[rgba(255,255,255,0.08)] flex items-center justify-between">
+            <div className="fixed z-50 inset-x-2 top-14 sm:inset-x-auto sm:right-4 sm:top-16 sm:w-96 max-h-[70vh] flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-[var(--radius-xl)] shadow-[0_0_60px_var(--mint-a05)] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
                 <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
                   Notifications
                 </h3>
@@ -173,7 +173,7 @@ export default function NotificationsBell() {
                       <button
                         key={n.id}
                         onClick={() => void openRow(n)}
-                        className={`w-full flex items-start gap-3 px-4 py-3 text-left border-b border-[rgba(255,255,255,0.04)] hover:bg-[var(--navy-surface)] transition-colors cursor-pointer ${
+                        className={`w-full flex items-start gap-3 px-4 py-3 text-left border-b border-[var(--hairline)] hover:bg-[var(--navy-surface)] transition-colors cursor-pointer ${
                           n.is_read ? "" : "border-l-2 border-l-[var(--mint)]"
                         }`}
                       >

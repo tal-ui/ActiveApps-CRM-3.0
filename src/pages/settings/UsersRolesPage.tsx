@@ -63,7 +63,7 @@ export default function UsersRolesPage() {
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+        <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
           <Users size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
         </div>
         <div>
@@ -88,7 +88,7 @@ export default function UsersRolesPage() {
       {!rows ? (
         <Spinner />
       ) : (
-        <div className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 overflow-x-auto">
+        <div className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left">
@@ -105,7 +105,7 @@ export default function UsersRolesPage() {
                 return (
                   <tr
                     key={r.id}
-                    className="border-t border-[rgba(255,255,255,0.05)]"
+                    className="border-t border-[var(--border-soft)]"
                   >
                     <td className="py-3 pr-4 text-[var(--foreground)]">
                       {r.full_name || "—"}

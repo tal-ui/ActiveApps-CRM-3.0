@@ -191,7 +191,7 @@ export default function Layout() {
 
   const navItemClass = ({ isActive }: { isActive: boolean }) =>
     isActive
-      ? "flex items-center gap-3 px-3 py-2 bg-[rgba(60,201,152,0.08)] border-l-2 border-[var(--mint)] rounded-r-[var(--radius-sm)] text-[var(--mint)] text-sm font-medium cursor-pointer"
+      ? "flex items-center gap-3 px-3 py-2 bg-[var(--mint-a08)] border-l-2 border-[var(--mint)] rounded-r-[var(--radius-sm)] text-[var(--mint)] text-sm font-medium cursor-pointer"
       : "flex items-center gap-3 px-3 py-2 border-l-2 border-transparent text-[var(--text-dim)] text-sm cursor-pointer transition-colors duration-200 hover:text-[var(--foreground)] hover:bg-[var(--navy-surface)] rounded-[var(--radius-sm)]";
 
   return (

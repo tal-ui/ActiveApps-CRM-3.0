@@ -161,7 +161,7 @@ export default function InvoicePayments({
   const pct = total > 0 ? Math.min(100, (paid / total) * 100) : 0;
 
   return (
-    <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5">
+    <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5">
           <Banknote size={16} strokeWidth={1.5} className="text-[var(--mint)]" />
@@ -189,7 +189,7 @@ export default function InvoicePayments({
           </span>
           <span
             className={`font-[var(--font-mono)] text-xs ${
-              balance > 0 ? "text-[#D9B96A]" : "text-[var(--mint)]"
+              balance > 0 ? "text-[var(--warning)]" : "text-[var(--mint)]"
             }`}
           >
             {balance > 0 ? `${fmtCurrency(balance, currency)} due` : "settled"}
@@ -208,7 +208,7 @@ export default function InvoicePayments({
       ) : payments.length === 0 ? (
         <EmptyState message="No payments recorded yet." />
       ) : (
-        <div className="rounded-[var(--radius-md)] border border-[rgba(255,255,255,0.06)] overflow-hidden">
+        <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] overflow-hidden">
           <table className="w-full">
             <thead>
               <tr className="bg-[var(--section-darker)]">
@@ -224,7 +224,7 @@ export default function InvoicePayments({
             </thead>
             <tbody>
               {payments.map((p) => (
-                <tr key={p.id} className="border-t border-[rgba(255,255,255,0.04)]">
+                <tr key={p.id} className="border-t border-[var(--hairline)]">
                   <td className="px-3 py-2 text-sm text-[var(--text-mid)]">
                     {fmtDate(p.paid_at)}
                   </td>
@@ -240,7 +240,7 @@ export default function InvoicePayments({
                   <td className="px-3 py-2 text-right">
                     <button
                       onClick={() => setRemoving(p)}
-                      className="text-[var(--text-faint)] hover:text-[#F2697A] transition-colors cursor-pointer"
+                      className="text-[var(--text-faint)] hover:text-[var(--danger)] transition-colors cursor-pointer"
                       aria-label="Remove payment"
                     >
                       <Trash2 size={14} strokeWidth={1.5} />

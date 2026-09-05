@@ -27,7 +27,7 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
       {/* Ambient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-[radial-gradient(ellipse,rgba(60,201,152,0.08),transparent_70%)]" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-[radial-gradient(ellipse,var(--mint-a08),transparent_70%)]" />
 
       <div className="relative w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
@@ -45,7 +45,7 @@ export default function Login() {
 
         <form
           onSubmit={onSubmit}
-          className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-xl)] p-7 space-y-5"
+          className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-xl)] p-7 space-y-5"
         >
           <h1 className="font-[var(--font-heading)] font-bold text-lg text-[var(--foreground)]">
             Sign in to CRM

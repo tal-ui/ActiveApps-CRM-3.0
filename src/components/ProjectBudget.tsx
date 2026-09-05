@@ -33,10 +33,10 @@ function Bar({
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <span className={`font-[var(--font-mono)] text-xs ${over ? "text-[#F2697A]" : "text-[var(--text-mid)]"}`}>
+        <span className={`font-[var(--font-mono)] text-xs ${over ? "text-[var(--danger)]" : "text-[var(--text-mid)]"}`}>
           {format(used)} / {format(budget)}
         </span>
-        <span className={`font-[var(--font-mono)] text-xs ${over ? "text-[#F2697A]" : "text-[var(--mint)]"}`}>
+        <span className={`font-[var(--font-mono)] text-xs ${over ? "text-[var(--danger)]" : "text-[var(--mint)]"}`}>
           {Math.round((used / budget) * 100)}%
         </span>
       </div>
@@ -45,7 +45,7 @@ function Bar({
           className="h-full rounded-full transition-all duration-700"
           style={{
             width: `${Math.max(2, pct)}%`,
-            background: over ? "#E40016" : "var(--mint)",
+            background: over ? "var(--destructive)" : "var(--mint)",
           }}
         />
       </div>
@@ -100,7 +100,7 @@ export default function ProjectBudget({
   const currency = String(project.currency ?? DEFAULT_CURRENCY);
 
   return (
-    <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 mb-6">
+    <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 mb-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
           <Gauge size={16} strokeWidth={1.5} className="text-[var(--mint)]" />

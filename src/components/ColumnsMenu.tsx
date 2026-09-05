@@ -55,7 +55,7 @@ function SortableRow({
         <button
           onClick={onRemove}
           aria-label={`Remove column ${label}`}
-          className="text-[var(--text-faint)] hover:text-[#F2697A] cursor-pointer transition-colors"
+          className="text-[var(--text-faint)] hover:text-[var(--danger)] cursor-pointer transition-colors"
         >
           <X size={13} strokeWidth={1.5} />
         </button>
@@ -118,7 +118,7 @@ export default function ColumnsMenu({
         Columns
       </Button>
       {open && (
-        <div className="absolute right-0 top-full mt-2 z-30 w-72 bg-[var(--card)] border border-[rgba(255,255,255,0.08)] rounded-[var(--radius-md)] shadow-[0_8px_30px_rgba(0,0,0,0.35)] overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 z-30 w-72 bg-[var(--card)] border border-[var(--border)] rounded-[var(--radius-md)] shadow-[0_8px_30px_rgba(0,0,0,0.35)] overflow-hidden">
           <div className="flex items-center justify-between px-3 pt-3 pb-1">
             <span className="label-mono">Shown — drag to reorder</span>
             <button
@@ -150,7 +150,7 @@ export default function ColumnsMenu({
           </div>
           {available.length > 0 && (
             <>
-              <div className="px-3 pt-2 pb-1 border-t border-[rgba(255,255,255,0.06)]">
+              <div className="px-3 pt-2 pb-1 border-t border-[var(--border-soft)]">
                 <span className="label-mono">Available</span>
               </div>
               <div className="px-1.5 pb-2 max-h-44 overflow-y-auto">

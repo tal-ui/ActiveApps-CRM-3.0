@@ -500,7 +500,7 @@ export default function RecordForm({
           <>
             <div className="flex items-center gap-3 mt-7 mb-4">
               <span className="label-mono">Custom Fields</span>
-              <div className="h-px flex-1 bg-[rgba(255,255,255,0.06)]" />
+              <div className="h-px flex-1 bg-[var(--border-soft)]" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
               {customDefs.map((cf) => (

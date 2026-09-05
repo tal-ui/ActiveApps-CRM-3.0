@@ -39,9 +39,9 @@ import {
 import HelpButton from "../../components/HelpButton";
 
 const SEVERITY_TONES: Record<Severity, string> = {
-  critical: "bg-[rgba(228,0,22,0.08)] text-[#F2697A] border-[rgba(228,0,22,0.25)]",
-  warning: "bg-[rgba(220,180,80,0.08)] text-[#D9B96A] border-[rgba(220,180,80,0.2)]",
-  info: "bg-[rgba(255,255,255,0.04)] text-[var(--text-mid)] border-[rgba(255,255,255,0.08)]",
+  critical: "bg-[var(--danger-a08)] text-[var(--danger)] border-[var(--danger-a25)]",
+  warning: "bg-[var(--warning-a08)] text-[var(--warning)] border-[var(--warning-a20)]",
+  info: "bg-[var(--hairline)] text-[var(--text-mid)] border-[var(--border)]",
 };
 
 function SeverityChip({ severity }: { severity: Severity }) {
@@ -74,10 +74,10 @@ function CheckCard({
     <section
       className={`bg-[var(--card)] border rounded-[var(--radius-lg)] p-5 ${
         healthy
-          ? "border-[rgba(255,255,255,0.06)]"
+          ? "border-[var(--border-soft)]"
           : severity === "critical"
-            ? "border-[rgba(228,0,22,0.3)]"
-            : "border-[rgba(255,255,255,0.06)]"
+            ? "border-[var(--danger-a30)]"
+            : "border-[var(--border-soft)]"
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-1.5">
@@ -202,7 +202,7 @@ export default function MaintenancePage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <Wrench size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -242,7 +242,7 @@ export default function MaintenancePage() {
             ).map(([sev, n]) => (
               <div
                 key={sev}
-                className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5"
+                className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5"
               >
                 <p className="label-mono mb-2">{sev}</p>
                 <p
@@ -250,7 +250,7 @@ export default function MaintenancePage() {
                     n === 0
                       ? "text-[var(--mint)]"
                       : sev === "critical"
-                        ? "text-[#F2697A]"
+                        ? "text-[var(--danger)]"
                         : "text-[var(--foreground)]"
                   }`}
                 >
@@ -282,7 +282,7 @@ export default function MaintenancePage() {
                     >
                       {projName(t.project_id)}
                     </Link>
-                    <span className="font-[var(--font-mono)] text-xs text-[#F2697A]">
+                    <span className="font-[var(--font-mono)] text-xs text-[var(--danger)]">
                       {((Date.now() - t.start_time) / 3600000).toFixed(1)}h elapsed
                     </span>
                     <span className="text-xs text-[var(--text-faint)] truncate">
@@ -323,7 +323,7 @@ export default function MaintenancePage() {
                     {unlinked!.groups.slice(0, 25).map((g) => (
                       <tr
                         key={`${g.accountId}-${g.year}-${g.month}`}
-                        className="border-t border-[rgba(255,255,255,0.05)]"
+                        className="border-t border-[var(--border-soft)]"
                       >
                         <td className="py-2 pr-4 text-[var(--foreground)]">{g.accountName}</td>
                         <td className="py-2 pr-4 text-[var(--text-mid)]">{g.label}</td>
@@ -353,7 +353,7 @@ export default function MaintenancePage() {
                   </p>
                 )}
                 {unlinked!.unfixable.length > 0 && (
-                  <p className="text-xs text-[#D9B96A] mt-3">
+                  <p className="text-xs text-[var(--warning)] mt-3">
                     {unlinked!.unfixable.length} entr
                     {unlinked!.unfixable.length === 1 ? "y" : "ies"} belong to projects
                     with no account and can't be fixed automatically.
@@ -392,7 +392,7 @@ export default function MaintenancePage() {
                     <span className="font-[var(--font-mono)] text-xs text-[var(--text-dim)]">
                       {fmtCurrency(i.total_amount)}
                     </span>
-                    <span className="text-xs text-[#F2697A]">due {fmtDate(i.due_date)}</span>
+                    <span className="text-xs text-[var(--danger)]">due {fmtDate(i.due_date)}</span>
                   </div>
                 ))}
               </div>
@@ -414,7 +414,7 @@ export default function MaintenancePage() {
                     <span className="text-xs text-[var(--text-mid)] truncate">
                       {projName(t.project_id)}
                     </span>
-                    <span className="text-xs text-[#F2697A] shrink-0">
+                    <span className="text-xs text-[var(--danger)] shrink-0">
                       due {fmtDate(t.due_date)}
                     </span>
                   </div>
@@ -484,7 +484,7 @@ export default function MaintenancePage() {
                           </Button>
                         </div>
                         {open && (
-                          <div className="mt-2 ml-4 pl-3 border-l border-[rgba(255,255,255,0.08)] space-y-1.5">
+                          <div className="mt-2 ml-4 pl-3 border-l border-[var(--border)] space-y-1.5">
                             {trashRows === null ? (
                               <p className="label-mono">Loading…</p>
                             ) : trashRows.length === 0 ? (

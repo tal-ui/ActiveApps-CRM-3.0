@@ -213,7 +213,7 @@ export default function Dashboard() {
     <div>
       {/* Header */}
       <div className="mb-8">
-        <span className="inline-flex items-center gap-2 bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] rounded-[var(--radius)] px-3 py-1 mb-3 font-[var(--font-mono)] text-[0.62rem] uppercase tracking-[0.15em] text-[var(--mint)]">
+        <span className="inline-flex items-center gap-2 bg-[var(--mint-a08)] border border-[var(--mint-a20)] rounded-[var(--radius)] px-3 py-1 mb-3 font-[var(--font-mono)] text-[0.62rem] uppercase tracking-[0.15em] text-[var(--mint)]">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--mint)] animate-pulse" />
           Command Center
         </span>
@@ -233,7 +233,7 @@ export default function Dashboard() {
             <Link
               key={s.label}
               to={s.to}
-              className="relative overflow-hidden bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 cursor-pointer transition-all duration-300 hover:border-[rgba(60,201,152,0.25)] hover:shadow-[0_0_20px_rgba(60,201,152,0.1)] block"
+              className="relative overflow-hidden bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 cursor-pointer transition-all duration-300 hover:border-[var(--mint-a25)] hover:shadow-[0_0_20px_var(--mint-a10)] block"
             >
               <span
                 aria-hidden
@@ -241,7 +241,7 @@ export default function Dashboard() {
               />
               <div className="flex items-center justify-between mb-2">
                 <span className="label-mono">{s.label}</span>
-                <span className="w-8 h-8 rounded-[var(--radius-sm)] bg-[color-mix(in_oklab,var(--mint)_9%,transparent)] border border-[color-mix(in_oklab,var(--mint)_22%,transparent)] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-[var(--radius-sm)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
                   <Icon size={15} strokeWidth={1.5} className="text-[var(--mint)]" />
                 </span>
               </div>
@@ -256,7 +256,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Pipeline by stage */}
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)] mb-5">
             Pipeline by Stage
           </h3>
@@ -292,7 +292,7 @@ export default function Dashboard() {
         </section>
 
         {/* Recent activity */}
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)] mb-5">
             Recent Activity
           </h3>
@@ -303,7 +303,7 @@ export default function Dashboard() {
               {recent.map((a) => (
                 <li
                   key={a.id}
-                  className="flex items-center justify-between gap-3 border-b border-[rgba(255,255,255,0.04)] last:border-b-0 pb-3 last:pb-0"
+                  className="flex items-center justify-between gap-3 border-b border-[var(--hairline)] last:border-b-0 pb-3 last:pb-0"
                 >
                   <div className="min-w-0">
                     <Link
@@ -326,7 +326,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-6">
         {/* Revenue last 6 months */}
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <div className="flex items-center justify-between gap-3 mb-5">
             <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)]">
               Revenue — Last 6 Months
@@ -355,7 +355,7 @@ export default function Dashboard() {
         </section>
 
         {/* My open tasks */}
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)] mb-5">
             My Open Tasks
           </h3>
@@ -366,7 +366,7 @@ export default function Dashboard() {
               {myTasks.map((t) => (
                 <li
                   key={t.id}
-                  className="border-b border-[rgba(255,255,255,0.04)] last:border-b-0 pb-3 last:pb-0"
+                  className="border-b border-[var(--hairline)] last:border-b-0 pb-3 last:pb-0"
                 >
                   <Link
                     to={`/tasks/${t.id}`}
@@ -383,7 +383,7 @@ export default function Dashboard() {
                     <span
                       className={`text-xs shrink-0 ${
                         t.due_date !== null && Number(t.due_date) < nowMs
-                          ? "text-[#F2697A]"
+                          ? "text-[var(--danger)]"
                           : "text-[var(--text-faint)]"
                       }`}
                     >
@@ -397,7 +397,7 @@ export default function Dashboard() {
         </section>
 
         {/* Closing this month */}
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <div className="flex items-center justify-between gap-3 mb-5">
             <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)]">
               Closing This Month
@@ -413,7 +413,7 @@ export default function Dashboard() {
               {closingOpps.map((o) => (
                 <li
                   key={o.id}
-                  className="border-b border-[rgba(255,255,255,0.04)] last:border-b-0 pb-3 last:pb-0"
+                  className="border-b border-[var(--hairline)] last:border-b-0 pb-3 last:pb-0"
                 >
                   <Link
                     to={`/opportunities/${o.id}`}
@@ -443,9 +443,9 @@ export default function Dashboard() {
 
       {/* Diamond divider */}
       <div className="flex items-center justify-center gap-4 py-10">
-        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[rgba(60,201,152,0.2)]" />
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--mint-a20)]" />
         <div className="w-2.5 h-2.5 rotate-45 border border-[var(--mint)]" />
-        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[rgba(60,201,152,0.2)]" />
+        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--mint-a20)]" />
       </div>
       <p className="text-center text-xs text-[var(--text-muted)] pb-4">
         ActiveApps CRM 3.0 · Tech Orchestration

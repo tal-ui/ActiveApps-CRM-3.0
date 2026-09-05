@@ -220,7 +220,7 @@ export default function LeadConvertModal({
             disabled={!!existingAccountId}
           />
           {matches.length > 0 && (
-            <div className="mt-2 bg-[var(--section-darker)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] p-3">
+            <div className="mt-2 bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-3">
               <p className="label-mono mb-2">
                 {existingAccountId
                   ? "Linking to existing account"
@@ -236,8 +236,8 @@ export default function LeadConvertModal({
                       onClick={() => setExistingAccountId(picked ? null : m.id)}
                       className={`inline-flex items-center gap-1.5 border rounded-full px-3 py-1 text-xs cursor-pointer transition-colors ${
                         picked
-                          ? "bg-[rgba(60,201,152,0.1)] border-[rgba(60,201,152,0.35)] text-[var(--mint)]"
-                          : "border-[rgba(255,255,255,0.12)] text-[var(--text-mid)] hover:text-[var(--foreground)] hover:border-[rgba(60,201,152,0.25)]"
+                          ? "bg-[var(--mint-a10)] border-[var(--mint-a35)] text-[var(--mint)]"
+                          : "border-[var(--input)] text-[var(--text-mid)] hover:text-[var(--foreground)] hover:border-[var(--mint-a25)]"
                       }`}
                     >
                       <Link2 size={12} strokeWidth={1.5} />
@@ -262,7 +262,7 @@ export default function LeadConvertModal({
           />
         </div>
         {createOpp && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[var(--section-darker)] border border-[rgba(255,255,255,0.04)] rounded-[var(--radius-md)] p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[var(--section-darker)] border border-[var(--hairline)] rounded-[var(--radius-md)] p-4">
             <div className="sm:col-span-2">
               <FieldLabel>Opportunity Name</FieldLabel>
               <Input value={oppName} onChange={(e) => setOppName(e.target.value)} />

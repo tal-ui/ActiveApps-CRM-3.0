@@ -49,7 +49,7 @@ function FilterChip({
   const opText = field ? opChipLabel(filter.op, field.type) : filter.op;
 
   return (
-    <span className="inline-flex items-center gap-1.5 bg-[var(--navy-surface)] border border-[rgba(255,255,255,0.12)] rounded-full px-3 py-1 text-xs text-[var(--text-mid)]">
+    <span className="inline-flex items-center gap-1.5 bg-[var(--navy-surface)] border border-[var(--input)] rounded-full px-3 py-1 text-xs text-[var(--text-mid)]">
       <span className="truncate max-w-[240px]">
         {field?.label ?? filter.field} {opText} {text}
       </span>
@@ -210,7 +210,7 @@ export default function FilterBar({
           Add filter
         </Button>
         {open && (
-          <div className="absolute left-0 right-0 sm:right-auto top-full mt-2 z-30 sm:w-80 bg-[var(--card)] border border-[rgba(255,255,255,0.08)] rounded-[var(--radius-md)] p-3 space-y-3 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+          <div className="absolute left-0 right-0 sm:right-auto top-full mt-2 z-30 sm:w-80 bg-[var(--card)] border border-[var(--border)] rounded-[var(--radius-md)] p-3 space-y-3 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
             <div>
               <FieldLabel>Field</FieldLabel>
               <Select

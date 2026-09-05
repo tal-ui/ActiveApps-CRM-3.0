@@ -17,8 +17,8 @@ import { Button, ErrorNote, FieldLabel, Input, Textarea } from "./ui";
 
 const TONE: Record<AuthStatus, { dot: string; text: string; label: string }> = {
   pass: { dot: "bg-[var(--mint)]", text: "text-[var(--mint)]", label: "pass" },
-  warn: { dot: "bg-[#D9B96A]", text: "text-[#D9B96A]", label: "needs work" },
-  fail: { dot: "bg-[#F2697A]", text: "text-[#F2697A]", label: "missing" },
+  warn: { dot: "bg-[var(--warning)]", text: "text-[var(--warning)]", label: "needs work" },
+  fail: { dot: "bg-[var(--danger)]", text: "text-[var(--danger)]", label: "missing" },
   unknown: {
     dot: "bg-[var(--text-faint)]",
     text: "text-[var(--text-faint)]",
@@ -64,7 +64,7 @@ function RecordToPaste({
     ["Value", record.value],
   ];
   return (
-    <div className="mt-2 rounded-[var(--radius-md)] bg-[var(--section-darker)] border border-[rgba(255,255,255,0.05)] p-3 space-y-1.5">
+    <div className="mt-2 rounded-[var(--radius-md)] bg-[var(--section-darker)] border border-[var(--border-soft)] p-3 space-y-1.5">
       <p className="label-mono">Publish this record</p>
       {rows.map(([label, value]) => (
         <div key={label} className="flex items-start gap-2">
@@ -92,7 +92,7 @@ function Row({
 }) {
   const tone = TONE[check.status];
   return (
-    <div className="py-3 border-t border-[rgba(255,255,255,0.06)] first:border-t-0">
+    <div className="py-3 border-t border-[var(--border-soft)] first:border-t-0">
       <div className="flex items-center gap-2.5">
         <span className={`w-2 h-2 rounded-full shrink-0 ${tone.dot}`} />
         <span className="label-mono">{name}</span>
@@ -161,7 +161,7 @@ export default function DeliverabilityPanel({
   const parsed = pasted.trim() ? parseAuthResults(pasted) : null;
 
   return (
-    <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
+    <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-start gap-3">
           <ShieldCheck
@@ -193,7 +193,7 @@ export default function DeliverabilityPanel({
           </p>
 
           {!isOwn && (
-            <p className="text-xs text-[#D9B96A] border border-[rgba(217,185,106,0.3)] bg-[rgba(217,185,106,0.06)] rounded-[var(--radius-md)] p-2">
+            <p className="text-xs text-[var(--warning)] border border-[var(--warning-a30)] bg-[var(--warning-a08)] rounded-[var(--radius-md)] p-2">
               Showing {checked}, which is not the domain you send from
               {records.fromDomain ? ` (${records.fromDomain})` : ""}.{" "}
               <button
@@ -210,7 +210,7 @@ export default function DeliverabilityPanel({
           )}
 
           {records.resolversDisagree && (
-            <p className="text-xs text-[#D9B96A]">
+            <p className="text-xs text-[var(--warning)]">
               The two public resolvers disagree about this domain, which
               normally means a change is still spreading. Give it an hour.
             </p>
@@ -225,7 +225,7 @@ export default function DeliverabilityPanel({
 
             <Row name="DKIM" check={verdicts!.dkim}>
               {verdicts!.dkim.status !== "pass" && isOwn && (
-                <div className="mt-2 rounded-[var(--radius-md)] bg-[var(--section-darker)] border border-[rgba(255,255,255,0.05)] p-3 space-y-2">
+                <div className="mt-2 rounded-[var(--radius-md)] bg-[var(--section-darker)] border border-[var(--border-soft)] p-3 space-y-2">
                   <p className="text-xs text-[var(--text-mid)]">
                     This is the one record we cannot write for you. Its value is
                     a public key whose private half lives inside Google, so
@@ -272,7 +272,7 @@ export default function DeliverabilityPanel({
                           : ""}
                       </p>
                       {parsed.notes.map((n) => (
-                        <p key={n} className="text-[#D9B96A]">
+                        <p key={n} className="text-[var(--warning)]">
                           {n}
                         </p>
                       ))}

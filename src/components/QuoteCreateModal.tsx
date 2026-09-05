@@ -200,7 +200,7 @@ export default function QuoteCreateModal({
           <Spinner />
         ) : (
           <>
-            <div className="rounded-[var(--radius-md)] border border-[rgba(255,255,255,0.06)] overflow-hidden">
+            <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] overflow-hidden">
               <table className="w-full">
                 <thead>
                   <tr className="bg-[var(--section-darker)]">
@@ -213,7 +213,7 @@ export default function QuoteCreateModal({
                 </thead>
                 <tbody>
                   {proposed.map((l, i) => (
-                    <tr key={i} className="border-t border-[rgba(255,255,255,0.04)]">
+                    <tr key={i} className="border-t border-[var(--hairline)]">
                       <td className="px-3 py-2 text-sm text-[var(--text-light)]">
                         {l.description}
                       </td>

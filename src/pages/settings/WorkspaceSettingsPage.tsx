@@ -250,7 +250,7 @@ export default function WorkspaceSettingsPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <Settings2 size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -283,7 +283,7 @@ export default function WorkspaceSettingsPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 space-y-4">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4">
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
             PDF Branding
           </h3>
@@ -310,7 +310,7 @@ export default function WorkspaceSettingsPage() {
                 type="color"
                 value={pdfAccentColor}
                 onChange={(e) => setPdfAccentColor(e.target.value)}
-                className="h-10 w-14 rounded-[var(--radius-md)] border border-[rgba(255,255,255,0.12)] bg-[var(--section-darker)] cursor-pointer"
+                className="h-10 w-14 rounded-[var(--radius-md)] border border-[var(--input)] bg-[var(--section-darker)] cursor-pointer"
                 aria-label="PDF accent color"
               />
               <span className="font-[var(--font-mono)] text-sm text-[var(--text-mid)]">
@@ -320,7 +320,7 @@ export default function WorkspaceSettingsPage() {
           </div>
         </section>
 
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 space-y-4">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4">
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
             Defaults
           </h3>
@@ -353,7 +353,7 @@ export default function WorkspaceSettingsPage() {
         </section>
       </div>
 
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
         <div className="flex items-center justify-between">
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
             AI Assistant (Claude)
@@ -376,7 +376,7 @@ export default function WorkspaceSettingsPage() {
         )}
         {aiError && <ErrorNote message={aiError} />}
         {aiNote && (
-          <div className="bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--mint)]">
+          <div className="bg-[var(--mint-a08)] border border-[var(--mint-a25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--mint)]">
             {aiNote}
           </div>
         )}

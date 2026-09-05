@@ -249,7 +249,7 @@ export default function TimeTrackingPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
             <Clock size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
           </div>
           <div>
@@ -301,7 +301,7 @@ export default function TimeTrackingPage() {
       )}
 
       {/* Filters: Account, then Month */}
-      <div className="flex flex-wrap items-end gap-4 bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-4 mb-6">
+      <div className="flex flex-wrap items-end gap-4 bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-4 mb-6">
         <div className="w-full min-w-0 sm:w-auto">
           <p className="label-mono mb-1.5">Account</p>
           <Select
@@ -347,7 +347,7 @@ export default function TimeTrackingPage() {
         {stats.map((s) => (
           <div
             key={s.label}
-            className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5"
+            className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5"
           >
             <p className="label-mono mb-2">{s.label}</p>
             <p className="font-[var(--font-heading)] font-bold text-2xl text-[var(--foreground)]">
@@ -359,7 +359,7 @@ export default function TimeTrackingPage() {
 
       {/* Hours by project */}
       {byProject.length > 0 && (
-        <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 mb-6">
+        <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 mb-6">
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)] mb-4">
             Hours by Project
           </h3>

@@ -52,8 +52,8 @@ function StatusChip({ status }: { status: string }) {
     <span
       className={`inline-flex border font-[var(--font-mono)] text-[0.62rem] uppercase tracking-[0.13em] px-2 py-0.5 rounded-[var(--radius-sm)] ${
         ok
-          ? "bg-[rgba(60,201,152,0.1)] text-[var(--mint)] border-[rgba(60,201,152,0.2)]"
-          : "bg-[rgba(228,0,22,0.08)] text-[#F2697A] border-[rgba(228,0,22,0.25)]"
+          ? "bg-[var(--mint-a10)] text-[var(--mint)] border-[var(--mint-a20)]"
+          : "bg-[var(--danger-a08)] text-[var(--danger)] border-[var(--danger-a25)]"
       }`}
     >
       {status}
@@ -192,7 +192,7 @@ export default function AutomationsPage() {
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-[var(--radius)] bg-[rgba(60,201,152,0.08)] border border-[rgba(60,201,152,0.2)] flex items-center justify-center">
+        <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
           <Webhook size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
         </div>
         <div>
@@ -212,13 +212,13 @@ export default function AutomationsPage() {
         </div>
       )}
       {testResult && (
-        <div className="mb-6 bg-[var(--card)] border border-[rgba(60,201,152,0.25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--text-light)]">
+        <div className="mb-6 bg-[var(--card)] border border-[var(--mint-a25)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--text-light)]">
           {testResult}
         </div>
       )}
 
       {/* Automation rules */}
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5 mb-6">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 mb-6">
         <div className="flex items-center gap-2.5 mb-4">
           <Zap size={16} strokeWidth={1.5} className="text-[var(--mint)]" />
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
@@ -242,7 +242,7 @@ export default function AutomationsPage() {
             {rules.map((r) => {
               const open = expandedRule === r.id;
               return (
-                <div key={r.id} className="border-b border-[rgba(255,255,255,0.05)] last:border-0">
+                <div key={r.id} className="border-b border-[var(--border-soft)] last:border-0">
                   <div className="flex items-center gap-3 py-2.5 px-2">
                     <button
                       type="button"
@@ -272,7 +272,7 @@ export default function AutomationsPage() {
                     </button>
                     <button
                       onClick={() => setDeleteTarget({ kind: "rule", id: r.id, name: r.name })}
-                      className="text-[var(--text-dim)] hover:text-[#F2697A] cursor-pointer transition-colors p-1.5"
+                      className="text-[var(--text-dim)] hover:text-[var(--danger)] cursor-pointer transition-colors p-1.5"
                       aria-label={`Delete rule ${r.name}`}
                     >
                       <Trash2 size={14} strokeWidth={1.5} />
@@ -333,7 +333,7 @@ export default function AutomationsPage() {
       </section>
 
       {/* Webhooks */}
-      <section className="bg-[var(--card)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-lg)] p-5">
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5">
         <div className="flex items-center gap-2.5 mb-4">
           <Webhook size={16} strokeWidth={1.5} className="text-[var(--mint)]" />
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
@@ -366,7 +366,7 @@ export default function AutomationsPage() {
               </thead>
               <tbody>
                 {hooks.map((h) => (
-                  <tr key={h.id} className="border-t border-[rgba(255,255,255,0.05)]">
+                  <tr key={h.id} className="border-t border-[var(--border-soft)]">
                     <td className="py-3 pr-4 text-[var(--foreground)]">{h.name}</td>
                     <td className="py-3 pr-4">
                       <span className="font-[var(--font-mono)] text-xs text-[var(--text-mid)] block max-w-64 truncate">
@@ -409,7 +409,7 @@ export default function AutomationsPage() {
                         </button>
                         <button
                           onClick={() => setDeleteTarget({ kind: "webhook", id: h.id, name: h.name })}
-                          className="text-[var(--text-dim)] hover:text-[#F2697A] cursor-pointer transition-colors p-1.5"
+                          className="text-[var(--text-dim)] hover:text-[var(--danger)] cursor-pointer transition-colors p-1.5"
                           aria-label={`Delete webhook ${h.name}`}
                         >
                           <Trash2 size={14} strokeWidth={1.5} />
@@ -440,7 +440,7 @@ export default function AutomationsPage() {
               {deliveries.map((d) => {
                 const open = expandedDelivery === d.id;
                 return (
-                  <div key={d.id} className="border-b border-[rgba(255,255,255,0.05)] last:border-0">
+                  <div key={d.id} className="border-b border-[var(--border-soft)] last:border-0">
                     <button
                       type="button"
                       onClick={() => setExpandedDelivery(open ? null : d.id)}
@@ -461,13 +461,13 @@ export default function AutomationsPage() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-1 pb-4 pt-1">
                         <div className="min-w-0">
                           <p className="label-mono mb-1.5">Payload</p>
-                          <pre className="font-[var(--font-mono)] text-xs text-[var(--text-mid)] bg-[var(--section-darker)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] p-3 overflow-x-auto max-h-52">
+                          <pre className="font-[var(--font-mono)] text-xs text-[var(--text-mid)] bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-3 overflow-x-auto max-h-52">
                             {JSON.stringify(d.payload, null, 2)}
                           </pre>
                         </div>
                         <div className="min-w-0">
                           <p className="label-mono mb-1.5">Response</p>
-                          <pre className="font-[var(--font-mono)] text-xs text-[var(--text-mid)] bg-[var(--section-darker)] border border-[rgba(255,255,255,0.06)] rounded-[var(--radius-md)] p-3 overflow-x-auto max-h-52 whitespace-pre-wrap">
+                          <pre className="font-[var(--font-mono)] text-xs text-[var(--text-mid)] bg-[var(--section-darker)] border border-[var(--border-soft)] rounded-[var(--radius-md)] p-3 overflow-x-auto max-h-52 whitespace-pre-wrap">
                             {d.response ?? "—"}
                           </pre>
                         </div>
