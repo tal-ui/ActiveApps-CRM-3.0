@@ -10,6 +10,7 @@ import {
 } from "../lib/objects";
 import { invalidateLookup, useLookupMaps } from "../lib/lookups";
 import { useObjectFilter } from "../lib/visibility";
+import { forgetRecent, recordRecent } from "../lib/recent";
 import { timeAgo } from "../lib/format";
 import {
   fetchValueRows,
@@ -139,6 +140,11 @@ export default function RecordPage() {
         setLoading(false);
       });
   }, [object, id, def, reload]);
+
+  // Recently viewed, for the command palette's empty state.
+  useEffect(() => {
+    if (def && record) recordRecent(object, id, recordTitle(def, record));
+  }, [def, record, object, id]);
 
   // Linked project for won opportunities
   const oppStage =
@@ -297,6 +303,7 @@ export default function RecordPage() {
   const softDeletes = SOFT_DELETE_OBJECTS.has(object);
 
   async function onDelete() {
+    forgetRecent(object, id);
     if (softDeletes) {
       // Recoverable: flag the row and leave custom field values + attachments
       // intact so Settings → Maintenance can restore the record whole.

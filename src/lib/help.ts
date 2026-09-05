@@ -43,6 +43,12 @@ export const HELP: Record<string, HelpTopic> = {
       is usually data rather than arithmetic — [Maintenance](/settings/maintenance)
       runs the health checks that find the usual causes: entries with no
       monthly summary, timers left running, invoices past their due date.
+
+      ## Keyboard
+      - **⌘K** (Ctrl+K) opens the command palette: the records you opened
+        last are listed before you type; type to search everything.
+      - **?** opens this help on any page.
+      - **Escape** closes whatever is open.
     `,
   },
 

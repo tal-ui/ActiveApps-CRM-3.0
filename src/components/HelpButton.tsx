@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Info } from "lucide-react";
 import { helpFor } from "../lib/help";
 import { renderMarkdown } from "../lib/markdown";
@@ -12,6 +12,9 @@ import { Modal } from "./ui";
  * header's backdrop-filter cannot clip it; its Escape handling is stack-aware,
  * so opening help from inside another modal closes the right one; and it
  * moves focus into the dialog on open and back to this icon on close.
+ *
+ * "?" opens it too, from anywhere on the page that is not a text field, so
+ * the guidance is reachable without the mouse.
  */
 export default function HelpButton({ topic }: { topic: string }) {
   const [open, setOpen] = useState(false);
@@ -19,6 +22,20 @@ export default function HelpButton({ topic }: { topic: string }) {
   const help = helpFor(topic);
 
   const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "?" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      // Not over another dialog — a form's help is its field hints.
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      setOpen(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (!help) return null;
 

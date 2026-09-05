@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { NAV_OBJECTS, OBJECTS, recordTitle } from "../lib/objects";
 import { pathObject, useVisibleObjects } from "../lib/visibility";
+import { readRecent } from "../lib/recent";
 import { supabase } from "../lib/supabase";
 
 interface NavCommand {
@@ -79,6 +80,20 @@ export default function CommandPalette({
   const searchObjects = useMemo(
     () => visible.filter((name) => OBJECTS[name].searchFields.length > 0),
     [visible],
+  );
+  // The records opened last, read fresh each time the palette opens and
+  // shown while nothing is typed — they are almost always what is wanted.
+  // A record of a switched-off object is left out.
+  const recent = useMemo(
+    () =>
+      open
+        ? readRecent().filter((r) => OBJECTS[r.object] && visible.includes(r.object))
+        : [],
+    [open, visible],
+  );
+  const recentItems = useMemo(
+    () => (query.trim() ? [] : recent),
+    [query, recent],
   );
 
   useEffect(() => {
@@ -146,6 +161,12 @@ export default function CommandPalette({
 
   const items = useMemo<Item[]>(
     () => [
+      ...recentItems.map((r) => ({
+        kind: "record" as const,
+        object: r.object,
+        id: r.id,
+        label: r.label,
+      })),
       ...filteredCommands.map((c) => ({ kind: "nav" as const, ...c })),
       ...groups.flatMap((g) =>
         g.rows.map((r) => ({
@@ -156,18 +177,19 @@ export default function CommandPalette({
         })),
       ),
     ],
-    [filteredCommands, groups],
+    [recentItems, filteredCommands, groups],
   );
 
+  const navOffset = recentItems.length;
   const groupOffsets = useMemo(() => {
     const offsets: number[] = [];
-    let acc = filteredCommands.length;
+    let acc = navOffset + filteredCommands.length;
     for (const g of groups) {
       offsets.push(acc);
       acc += g.rows.length;
     }
     return offsets;
-  }, [filteredCommands, groups]);
+  }, [navOffset, filteredCommands, groups]);
 
   useEffect(() => {
     setHighlight(0);
@@ -230,18 +252,41 @@ export default function CommandPalette({
           />
         </div>
         <div ref={listRef} className="max-h-[50vh] overflow-y-auto py-2">
+          {recentItems.length > 0 && (
+            <div>
+              <p className="label-mono px-4 pt-2 pb-1">Recent</p>
+              {recentItems.map((r, i) => {
+                const def = OBJECTS[r.object];
+                const Icon = def.icon;
+                return (
+                  <button
+                    key={r.object + r.id}
+                    data-highlighted={highlight === i}
+                    onMouseEnter={() => setHighlight(i)}
+                    onClick={() => activate(items[i])}
+                    className={rowClass(highlight === i)}
+                  >
+                    <Icon size={15} strokeWidth={1.5} className="shrink-0" />
+                    <span className="truncate">{r.label}</span>
+                    <span className="label-mono ml-auto shrink-0">{def.singular}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {filteredCommands.length > 0 && (
             <p className="label-mono px-4 pt-2 pb-1">Navigate</p>
           )}
           {filteredCommands.map((cmd, i) => {
             const Icon = cmd.icon;
+            const idx = navOffset + i;
             return (
               <button
                 key={cmd.path + cmd.label}
-                data-highlighted={highlight === i}
-                onMouseEnter={() => setHighlight(i)}
-                onClick={() => activate(items[i])}
-                className={rowClass(highlight === i)}
+                data-highlighted={highlight === idx}
+                onMouseEnter={() => setHighlight(idx)}
+                onClick={() => activate(items[idx])}
+                className={rowClass(highlight === idx)}
               >
                 <Icon size={15} strokeWidth={1.5} className="shrink-0" />
                 {cmd.label}
