@@ -158,6 +158,15 @@ export const HELP: Record<string, HelpTopic> = {
       [Tax Invoicing](/settings/invoicing) instead, because that is compliance
       rather than branding.
 
+      ## Appearance
+      The accent preset recolours the whole app for everyone in the
+      workspace — buttons, the active sidebar item, badges, charts and every
+      tint follow it. Hover a swatch to preview, pick one, then Save. Dark or
+      light stays each person's own choice from the toggle in the header.
+      The PDF accent is separate: print is its own brand rule, and a violet
+      app with mint paperwork is a legitimate choice — the picker offers to
+      match them with one click rather than doing it silently.
+
       ## AI insights
       When an insight is requested, that record's CRM data — and closely
       related records — is sent to Anthropic's API. Nothing is sent otherwise.

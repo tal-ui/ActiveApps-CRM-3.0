@@ -4,7 +4,19 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import { insertAudit } from "../../lib/audit";
-import { saveWorkspaceSettings } from "../../lib/workspaceSettings";
+import {
+  getWorkspaceSettings,
+  saveWorkspaceSettings,
+} from "../../lib/workspaceSettings";
+import {
+  ACCENT_INFO,
+  DEFAULT_ACCENT,
+  isAccent,
+  previewAccent,
+  setAccent,
+  type Accent,
+} from "../../lib/accent";
+import { useTheme } from "../../lib/theme";
 import {
   Button,
   ConfirmModal,
@@ -32,6 +44,8 @@ export default function WorkspaceSettingsPage() {
   const [pdfAccentColor, setPdfAccentColor] = useState("#3CC998");
   const [defaultHourlyRate, setDefaultHourlyRate] = useState("300");
   const [defaultCurrency, setDefaultCurrency] = useState("ILS");
+  const [uiAccent, setUiAccent] = useState<Accent>(DEFAULT_ACCENT);
+  const theme = useTheme();
 
   // AI Assistant (Claude) — integrations row key = "anthropic".
   // Invariant: only id/connected are ever read here — the stored API key is
@@ -62,6 +76,7 @@ export default function WorkspaceSettingsPage() {
           setPdfAccentColor(String(s.pdfAccentColor ?? "#3CC998"));
           if (s.defaultHourlyRate != null) setDefaultHourlyRate(String(s.defaultHourlyRate));
           if (s.defaultCurrency != null) setDefaultCurrency(String(s.defaultCurrency));
+          setUiAccent(isAccent(s.uiAccent) ? s.uiAccent : DEFAULT_ACCENT);
         } else {
           setFetched({});
         }
@@ -83,6 +98,18 @@ export default function WorkspaceSettingsPage() {
       });
   }, []);
 
+  // The picker previews a choice on the whole app as it is made; leaving the
+  // page without saving puts the stored accent back.
+  useEffect(() => {
+    return () => previewAccent(getWorkspaceSettings().uiAccent);
+  }, []);
+
+  function chooseAccent(key: Accent) {
+    setUiAccent(key);
+    previewAccent(key);
+  }
+  const chosen = ACCENT_INFO.find((a) => a.key === uiAccent) ?? ACCENT_INFO[0];
+
   async function save() {
     setError("");
     setBusy(true);
@@ -96,6 +123,7 @@ export default function WorkspaceSettingsPage() {
       pdfAccentColor,
       defaultHourlyRate: parseFloat(defaultHourlyRate) || 300,
       defaultCurrency,
+      uiAccent,
     };
     const { error: err, settings } = await saveWorkspaceSettings(patch);
     setBusy(false);
@@ -103,6 +131,7 @@ export default function WorkspaceSettingsPage() {
       setError(err);
       return;
     }
+    setAccent(uiAccent);
     void insertAudit(profile, {
       action: "settings_update",
       entity_type: "workspace_settings",
@@ -352,6 +381,77 @@ export default function WorkspaceSettingsPage() {
           </div>
         </section>
       </div>
+
+      <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
+            Appearance
+          </h3>
+          {uiAccent !== DEFAULT_ACCENT && (
+            <button
+              type="button"
+              onClick={() => chooseAccent(DEFAULT_ACCENT)}
+              className="text-xs text-[var(--text-dim)] hover:text-[var(--mint)] cursor-pointer"
+            >
+              Reset to brand
+            </button>
+          )}
+        </div>
+        <div>
+          <FieldLabel>Accent</FieldLabel>
+          <div
+            role="radiogroup"
+            aria-label="Accent preset"
+            className="flex flex-wrap gap-2"
+            onMouseLeave={() => previewAccent(uiAccent)}
+          >
+            {ACCENT_INFO.map((a) => {
+              const active = a.key === uiAccent;
+              return (
+                <button
+                  key={a.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={a.label}
+                  onClick={() => chooseAccent(a.key)}
+                  onMouseEnter={() => previewAccent(a.key)}
+                  onFocus={() => previewAccent(a.key)}
+                  onBlur={() => previewAccent(uiAccent)}
+                  className={`flex flex-col items-center gap-1.5 w-[4.5rem] py-2.5 rounded-[var(--radius-md)] border cursor-pointer transition-colors ${
+                    active
+                      ? "border-[var(--mint-a45)] bg-[var(--mint-a08)]"
+                      : "border-transparent hover:border-[var(--border)]"
+                  }`}
+                >
+                  <span
+                    className="w-8 h-8 rounded-full border border-[var(--border)]"
+                    style={{ background: a.swatch[theme] }}
+                  />
+                  <span
+                    className={`text-xs ${active ? "text-[var(--foreground)]" : "text-[var(--text-dim)]"}`}
+                  >
+                    {a.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-[var(--text-faint)] mt-2">
+            Applies to everyone in the workspace after Save. Dark or light
+            stays each person's own choice.
+          </p>
+          {chosen.print.toLowerCase() !== pdfAccentColor.toLowerCase() && (
+            <button
+              type="button"
+              onClick={() => setPdfAccentColor(chosen.print)}
+              className="mt-2 text-xs text-[var(--mint)] hover:underline cursor-pointer"
+            >
+              Use {chosen.label} for PDFs too ({chosen.print})
+            </button>
+          )}
+        </div>
+      </section>
 
       <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
         <div className="flex items-center justify-between">

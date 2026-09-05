@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "./supabase";
 import { SWITCHABLE_OBJECTS } from "./objects";
+import { DEFAULT_ACCENT, isAccent, type Accent } from "./accent";
 import { DEFAULT_CURRENCY } from "./format";
 import { DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT } from "./emailTemplateText";
 
@@ -48,6 +49,9 @@ export interface WorkspaceSettings {
    *  names survive coercion, so a core object can never be hidden by a
    *  stale or hand-edited value. See lib/visibility.ts for what "off" means. */
   hiddenObjects: string[];
+  /** The colour preset the whole workspace wears — see lib/accent.ts. Dark
+   *  or light stays each person's own choice. */
+  uiAccent: Accent;
 }
 
 export const DEFAULT_VAT_RATE = 18;
@@ -73,6 +77,7 @@ export const EMPTY_SETTINGS: WorkspaceSettings = {
   emailSubjectTemplate: DEFAULT_EMAIL_SUBJECT,
   emailBodyTemplate: DEFAULT_EMAIL_BODY,
   hiddenObjects: [],
+  uiAccent: DEFAULT_ACCENT,
 };
 
 function coerce(raw: Record<string, unknown>): WorkspaceSettings {
@@ -112,6 +117,7 @@ function coerce(raw: Record<string, unknown>): WorkspaceSettings {
     emailSubjectTemplate: str(raw.emailSubjectTemplate, DEFAULT_EMAIL_SUBJECT),
     emailBodyTemplate: str(raw.emailBodyTemplate, DEFAULT_EMAIL_BODY),
     hiddenObjects: strList(raw.hiddenObjects, SWITCHABLE_OBJECTS),
+    uiAccent: isAccent(raw.uiAccent) ? raw.uiAccent : DEFAULT_ACCENT,
   };
 }
 

@@ -11,6 +11,7 @@ import {
 import { AuthProvider, useAuth } from "./lib/auth";
 import { fetchWorkspaceSettings } from "./lib/workspaceSettings";
 import { PAGE_OBJECT, useObjectOn } from "./lib/visibility";
+import { setAccent } from "./lib/accent";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -50,9 +51,13 @@ function Protected() {
     // The read is only attempted with a session: unauthenticated it would
     // resolve to defaults and those would be cached for the user about to
     // sign in.
-    fetchWorkspaceSettings().finally(() => {
-      if (mounted) setSettingsFor(userId);
-    });
+    fetchWorkspaceSettings()
+      // The workspace setting is the source of truth; localStorage only
+      // caches it for the pre-paint script, and this is what refreshes it.
+      .then((s) => setAccent(s.uiAccent))
+      .finally(() => {
+        if (mounted) setSettingsFor(userId);
+      });
     return () => {
       mounted = false;
     };

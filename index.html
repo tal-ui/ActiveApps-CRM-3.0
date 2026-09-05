@@ -28,11 +28,17 @@
       media="(prefers-color-scheme: light)"
     />
     <script>
-      // Apply saved theme before first paint to avoid a flash.
+      // Apply the saved theme and accent before first paint to avoid a
+      // flash. The accent is only a cache of the workspace setting, and only
+      // a known preset name is honoured — see src/lib/accent.ts.
       (function () {
         try {
           if (localStorage.getItem("aa-crm-theme") === "light") {
             document.documentElement.setAttribute("data-theme", "light");
+          }
+          var accent = localStorage.getItem("aa-crm-accent");
+          if (["ocean", "violet", "rose", "graphite"].indexOf(accent) !== -1) {
+            document.documentElement.setAttribute("data-accent", accent);
           }
         } catch (e) {}
       })();

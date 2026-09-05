@@ -170,6 +170,115 @@
   color-scheme: light;
 }
 
+/* ───────────────────────── Accent presets ─────────────────────────
+   Chosen on Settings → Workspace and applied as data-accent on <html>
+   (index.html sets it before first paint from the cached value). Each
+   preset is a full value table for both themes: the same lightness steps
+   as mint, a hue arc for the gradient and the chart ramp, the hue moved.
+   Everything else — the tints, the glow, --primary, --ring — follows
+   --mint by reference, so a preset is these eleven lines per theme.
+
+   Dark blocks are scoped to html:not([data-theme="light"]) so they can
+   never apply on a light page: a token missing from a light block falls
+   back to light-mint (right lightness, wrong hue) rather than to a dark
+   value. Source order stops mattering. */
+html:not([data-theme="light"])[data-accent="ocean"] {
+  --mint: oklch(0.72 0.14 240);
+  --mint-dim: oklch(0.62 0.13 240);
+  --brand-grad-from: oklch(0.76 0.12 225);
+  --brand-grad-via: oklch(0.72 0.14 240);
+  --brand-grad-to: oklch(0.58 0.16 262);
+  --chart-1: oklch(0.76 0.12 225);
+  --chart-2: oklch(0.7 0.14 240);
+  --chart-3: oklch(0.62 0.15 252);
+  --chart-4: oklch(0.54 0.14 262);
+  --chart-5: oklch(0.46 0.12 275);
+}
+html[data-theme="light"][data-accent="ocean"] {
+  --mint: oklch(0.55 0.14 250);
+  --mint-dim: oklch(0.48 0.13 250);
+  --brand-grad-from: oklch(0.5 0.1 235);
+  --brand-grad-via: oklch(0.46 0.12 250);
+  --brand-grad-to: oklch(0.38 0.13 265);
+  --chart-1: oklch(0.58 0.11 235);
+  --chart-2: oklch(0.52 0.14 250);
+  --chart-3: oklch(0.44 0.14 262);
+  --chart-4: oklch(0.38 0.13 272);
+  --chart-5: oklch(0.32 0.11 285);
+}
+html:not([data-theme="light"])[data-accent="violet"] {
+  --mint: oklch(0.72 0.15 300);
+  --mint-dim: oklch(0.62 0.14 300);
+  --brand-grad-from: oklch(0.76 0.11 285);
+  --brand-grad-via: oklch(0.72 0.15 300);
+  --brand-grad-to: oklch(0.6 0.17 320);
+  --chart-1: oklch(0.76 0.11 285);
+  --chart-2: oklch(0.7 0.15 300);
+  --chart-3: oklch(0.62 0.16 312);
+  --chart-4: oklch(0.54 0.15 322);
+  --chart-5: oklch(0.46 0.13 335);
+}
+html[data-theme="light"][data-accent="violet"] {
+  --mint: oklch(0.5 0.19 300);
+  --mint-dim: oklch(0.44 0.18 300);
+  --brand-grad-from: oklch(0.5 0.16 285);
+  --brand-grad-via: oklch(0.46 0.19 300);
+  --brand-grad-to: oklch(0.4 0.19 320);
+  --chart-1: oklch(0.56 0.17 285);
+  --chart-2: oklch(0.5 0.19 300);
+  --chart-3: oklch(0.44 0.18 312);
+  --chart-4: oklch(0.38 0.16 322);
+  --chart-5: oklch(0.32 0.13 335);
+}
+html:not([data-theme="light"])[data-accent="rose"] {
+  --mint: oklch(0.74 0.15 340);
+  --mint-dim: oklch(0.64 0.14 340);
+  --brand-grad-from: oklch(0.78 0.12 325);
+  --brand-grad-via: oklch(0.74 0.15 340);
+  --brand-grad-to: oklch(0.62 0.17 355);
+  --chart-1: oklch(0.78 0.12 325);
+  --chart-2: oklch(0.72 0.15 340);
+  --chart-3: oklch(0.64 0.16 350);
+  --chart-4: oklch(0.56 0.15 0);
+  --chart-5: oklch(0.48 0.13 10);
+}
+html[data-theme="light"][data-accent="rose"] {
+  --mint: oklch(0.55 0.2 340);
+  --mint-dim: oklch(0.48 0.19 340);
+  --brand-grad-from: oklch(0.55 0.16 325);
+  --brand-grad-via: oklch(0.5 0.2 340);
+  --brand-grad-to: oklch(0.42 0.17 355);
+  --chart-1: oklch(0.6 0.18 325);
+  --chart-2: oklch(0.53 0.2 340);
+  --chart-3: oklch(0.46 0.19 350);
+  --chart-4: oklch(0.4 0.17 0);
+  --chart-5: oklch(0.33 0.14 10);
+}
+html:not([data-theme="light"])[data-accent="graphite"] {
+  --mint: oklch(0.8 0.02 260);
+  --mint-dim: oklch(0.7 0.02 260);
+  --brand-grad-from: oklch(0.85 0.01 260);
+  --brand-grad-via: oklch(0.8 0.02 260);
+  --brand-grad-to: oklch(0.65 0.03 260);
+  --chart-1: oklch(0.82 0.02 260);
+  --chart-2: oklch(0.72 0.03 260);
+  --chart-3: oklch(0.62 0.03 260);
+  --chart-4: oklch(0.52 0.03 260);
+  --chart-5: oklch(0.42 0.03 260);
+}
+html[data-theme="light"][data-accent="graphite"] {
+  --mint: oklch(0.45 0.02 260);
+  --mint-dim: oklch(0.38 0.02 260);
+  --brand-grad-from: oklch(0.5 0.02 260);
+  --brand-grad-via: oklch(0.42 0.03 260);
+  --brand-grad-to: oklch(0.3 0.03 260);
+  --chart-1: oklch(0.55 0.03 260);
+  --chart-2: oklch(0.47 0.03 260);
+  --chart-3: oklch(0.4 0.03 260);
+  --chart-4: oklch(0.33 0.03 260);
+  --chart-5: oklch(0.26 0.03 260);
+}
+
 html,
 body {
   background: var(--background);
