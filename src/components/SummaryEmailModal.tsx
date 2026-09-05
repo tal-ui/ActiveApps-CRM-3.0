@@ -459,12 +459,7 @@ export default function SummaryEmailModal({
                 {authNote && (
                   <Warning>
                     {authNote}{" "}
-                    <a
-                      href="/settings/email"
-                      className="underline"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
+                    <a href="/settings/email" className="underline">
                       Settings → Email
                     </a>
                   </Warning>

@@ -20,6 +20,7 @@ import {
   tableTheme,
   type RGB,
 } from "./pdfBrand";
+import { saveOrShareFile } from "./download";
 
 export { bytesToBase64 };
 
@@ -204,12 +205,16 @@ export async function buildMonthlyReport(
   return doc;
 }
 
-/** Unchanged behaviour for the Export PDF button: build, then download. */
+/** The Export PDF button: build, then download — or share, in the app. */
 export async function generateMonthlyReport(
   opts: MonthlyReportOpts,
 ): Promise<void> {
   const doc = await buildMonthlyReport(opts);
-  doc.save(monthlyReportFilename(opts.monthLabel));
+  await saveOrShareFile(
+    doc.output("blob"),
+    monthlyReportFilename(opts.monthLabel),
+    "application/pdf",
+  );
 }
 
 /** The same document as bytes, for attaching to an email. */

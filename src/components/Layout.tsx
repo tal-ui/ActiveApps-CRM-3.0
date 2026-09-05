@@ -225,7 +225,9 @@ export default function Layout() {
               </span>
             </div>
           </div>
-          <p className="label-mono text-[var(--text-muted)] mb-7 ml-[38px]">CRM 3.2</p>
+          <p className="label-mono text-[var(--text-muted)] mb-7 ml-[38px]">
+            CRM {__APP_VERSION__.split(".").slice(0, 2).join(".")}
+          </p>
 
           <nav className="space-y-1" onClick={() => setDrawerOpen(false)}>
             <NavLink to="/" end className={navItemClass}>

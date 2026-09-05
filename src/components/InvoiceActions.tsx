@@ -5,6 +5,7 @@ import { describeFunctionError } from "../lib/functionError";
 import { useLookupMaps } from "../lib/lookups";
 import { fetchWorkspaceSettings } from "../lib/workspaceSettings";
 import { DEFAULT_CURRENCY } from "../lib/format";
+import { openExternal, previewOrShareBlob } from "../lib/download";
 import { Button, ErrorNote } from "./ui";
 
 export default function InvoiceActions({
@@ -147,16 +148,15 @@ export default function InvoiceActions({
       // The preview comes back as a base64 PDF, so turn it into a blob URL
       // rather than a data: URI — Chrome blocks top-level data: navigation.
       const bytes = Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
-      const blobUrl = URL.createObjectURL(
+      await previewOrShareBlob(
         new Blob([bytes], { type: "application/pdf" }),
+        "invoice-preview.pdf",
       );
-      window.open(blobUrl, "_blank", "noopener");
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
       setNote("Green Invoice accepted this document. Nothing was issued.");
       return;
     }
     if (url) {
-      window.open(url, "_blank", "noopener");
+      await openExternal(url);
       return;
     }
     setNote("Green Invoice accepted this document, but returned no preview to show.");

@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { insertAudit } from "../lib/audit";
 import { fmtBytes, fmtDateTime } from "../lib/format";
+import { isNative, saveOrShareFile } from "../lib/download";
 import { Button, ConfirmModal, EmptyState, ErrorNote } from "./ui";
 
 interface AttachmentRow {
@@ -120,6 +121,18 @@ export default function AttachmentsPanel({
       .createSignedUrl(row.storage_path, 60);
     if (err || !data?.signedUrl) {
       setError(err?.message ?? "Could not create download link");
+      return;
+    }
+    if (isNative()) {
+      // The app cannot download a URL; fetch the bytes and hand them to the
+      // share sheet instead.
+      try {
+        const res = await fetch(data.signedUrl);
+        if (!res.ok) throw new Error(`Download failed (${res.status})`);
+        await saveOrShareFile(await res.blob(), row.file_name, row.mime_type ?? "application/octet-stream");
+      } catch (e) {
+        setError((e as Error).message);
+      }
       return;
     }
     const a = document.createElement("a");

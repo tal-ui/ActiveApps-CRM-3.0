@@ -15,6 +15,7 @@ import { PAGE_OBJECT, useObjectOn } from "./lib/visibility";
 import { setAccent } from "./lib/accent";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
+import Privacy from "./pages/Privacy";
 import Dashboard from "./pages/Dashboard";
 import ListPage from "./pages/ListPage";
 import RecordPage from "./pages/RecordPage";
@@ -103,6 +104,8 @@ const router = createBrowserRouter(
   createRoutesFromElements(
     <>
           <Route path="/login" element={<Login />} />
+          {/* Public: App Review and clients read it without an account. */}
+          <Route path="/privacy" element={<Privacy />} />
           <Route element={<Protected />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/currency" element={<CurrencyCalculator />} />

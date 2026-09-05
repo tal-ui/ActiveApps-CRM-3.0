@@ -1,5 +1,6 @@
 import type { FieldDef } from "./objects";
 import { msToDateInput } from "./format";
+import { saveOrShareFile } from "./download";
 
 function escapeCell(value: string): string {
   if (/[",\n]/.test(value)) {
@@ -38,12 +39,5 @@ export function downloadCsv(
   const blob = new Blob(["\uFEFF" + lines.join("\n")], {
     type: "text/csv;charset=utf-8",
   });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  void saveOrShareFile(blob, filename, "text/csv");
 }

@@ -19,6 +19,7 @@ import {
   tableEnd,
   tableTheme,
 } from "./pdfBrand";
+import { saveOrShareFile } from "./download";
 
 /**
  * Issuer identity for a legally-formed Israeli tax invoice: the business's
@@ -277,7 +278,7 @@ export async function generateDocumentPdf(data: DocumentPdfData): Promise<void> 
     footerText: data.footerText?.trim() || brand.footerText,
   });
 
-  doc.save(data.filename);
+  await saveOrShareFile(doc.output("blob"), data.filename, "application/pdf");
 }
 
 export function generateInvoicePdf(data: InvoicePdfData): Promise<void> {

@@ -208,7 +208,7 @@ export default function SlackIntegrationPage() {
             <Input
               value={cfg.app_url ?? ""}
               onChange={(e) => patch({ app_url: e.target.value })}
-              placeholder="https://activeapps-crm-v3.vercel.app"
+              placeholder="https://crm.activeapps.io"
             />
           </div>
         </div>

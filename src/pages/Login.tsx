@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { Button, ErrorNote, FieldLabel, Input } from "../components/ui";
@@ -80,7 +80,10 @@ export default function Login() {
         </form>
 
         <p className="text-center text-xs text-[var(--text-muted)] mt-6">
-          ActiveApps CRM · Internal use
+          ActiveApps CRM ·{" "}
+          <Link to="/privacy" className="hover:text-[var(--mint)] transition-colors">
+            Privacy Policy
+          </Link>
         </p>
       </div>
     </div>

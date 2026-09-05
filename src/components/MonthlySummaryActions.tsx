@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FileDown, Mail, Receipt } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { fmtDate } from "../lib/format";
+import { saveOrShareFile } from "../lib/download";
 import { invalidateLookup } from "../lib/lookups";
 import { useAuth, type Profile } from "../lib/auth";
 import { insertAudit } from "../lib/audit";
@@ -174,16 +175,12 @@ export default function MonthlySummaryActions({
         entries: context.entries,
       });
       const filename = monthlyReportFilename(context.monthLabel);
-      doc.save(filename);
-      const filingError = await fileExport(
-        summaryId,
-        filename,
-        doc.output("blob"),
-        profile,
-      );
+      const blob = doc.output("blob");
+      await saveOrShareFile(blob, filename, "application/pdf");
+      const filingError = await fileExport(summaryId, filename, blob, profile);
       if (filingError) {
         setError(
-          `The PDF downloaded, but filing it against this summary failed: ${filingError}`,
+          `The PDF was exported, but filing it against this summary failed: ${filingError}`,
         );
         return;
       }
