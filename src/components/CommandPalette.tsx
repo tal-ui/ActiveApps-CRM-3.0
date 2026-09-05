@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { NAV_OBJECTS, OBJECTS, recordTitle } from "../lib/objects";
+import { pathObject, useVisibleObjects } from "../lib/visibility";
 import { supabase } from "../lib/supabase";
 
 interface NavCommand {
@@ -31,6 +32,8 @@ type Item =
   | { kind: "nav"; label: string; path: string; icon: LucideIcon }
   | { kind: "record"; object: string; id: string; label: string };
 
+// The full list; the component filters it to the objects the workspace has
+// switched on, so a hidden object has no "Go to" entry and is not searched.
 const NAV_COMMANDS: NavCommand[] = [
   { label: "Dashboard", path: "/", icon: LayoutDashboard },
   { label: "Pipeline", path: "/pipeline", icon: Kanban },
@@ -48,10 +51,6 @@ const NAV_COMMANDS: NavCommand[] = [
   { label: "Slack", path: "/settings/slack", icon: Slack },
 ];
 
-const SEARCH_OBJECTS = NAV_OBJECTS.filter(
-  (name) => OBJECTS[name].searchFields.length > 0,
-);
-
 const sanitize = (q: string) => q.replace(/[%,()'"]/g, "").trim();
 
 export default function CommandPalette({
@@ -68,6 +67,19 @@ export default function CommandPalette({
   const [highlight, setHighlight] = useState(0);
   const latestQuery = useRef("");
   const listRef = useRef<HTMLDivElement>(null);
+  const visible = useVisibleObjects();
+  const commands = useMemo(
+    () =>
+      NAV_COMMANDS.filter((c) => {
+        const o = pathObject(c.path);
+        return !o || visible.includes(o);
+      }),
+    [visible],
+  );
+  const searchObjects = useMemo(
+    () => visible.filter((name) => OBJECTS[name].searchFields.length > 0),
+    [visible],
+  );
 
   useEffect(() => {
     if (open) {
@@ -99,7 +111,7 @@ export default function CommandPalette({
     setSearching(true);
     const timer = setTimeout(async () => {
       const results = await Promise.all(
-        SEARCH_OBJECTS.map(async (name) => {
+        searchObjects.map(async (name) => {
           const def = OBJECTS[name];
           const cols = Array.from(
             new Set(["id", ...def.titleFields, ...def.searchFields]),
@@ -123,14 +135,14 @@ export default function CommandPalette({
       setSearching(false);
     }, 200);
     return () => clearTimeout(timer);
-  }, [open, query]);
+  }, [open, query, searchObjects]);
 
   const filteredCommands = useMemo(() => {
     const q = query.trim().toLowerCase();
     return q
-      ? NAV_COMMANDS.filter((c) => c.label.toLowerCase().includes(q))
-      : NAV_COMMANDS;
-  }, [query]);
+      ? commands.filter((c) => c.label.toLowerCase().includes(q))
+      : commands;
+  }, [query, commands]);
 
   const items = useMemo<Item[]>(
     () => [

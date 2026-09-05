@@ -5,10 +5,12 @@ import {
   FolderKanban,
   Target,
   TrendingUp,
+  type LucideIcon,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { useLookupMaps } from "../lib/lookups";
+import { useObjectFilter } from "../lib/visibility";
 import {
   fmtCurrency,
   fmtDate,
@@ -65,6 +67,10 @@ export default function Dashboard() {
   const [paidInvoices, setPaidInvoices] = useState<PaidInvoice[]>([]);
   const [myTasks, setMyTasks] = useState<MyTask[]>([]);
   const [closingOpps, setClosingOpps] = useState<ClosingOpp[]>([]);
+  // Tiles and panels about a switched-off object are left out and the grids
+  // reflow to what remains.
+  const isOn = useObjectFilter();
+  const oppsOn = isOn("opportunities");
   const maps = useLookupMaps(["projects", "accounts"]);
 
   useEffect(() => {
@@ -178,13 +184,21 @@ export default function Dashboard() {
 
   const firstName = (profile?.full_name ?? "").split(" ")[0] || "there";
 
-  const stats = [
+  const stats: {
+    label: string;
+    value: string;
+    sub: string;
+    icon: LucideIcon;
+    to: string;
+    object?: string;
+  }[] = [
     {
       label: "Open Pipeline",
       value: fmtCurrency(pipelineValue),
       sub: `${openOpps.length} open opportunit${openOpps.length === 1 ? "y" : "ies"}`,
       icon: TrendingUp,
       to: "/opportunities",
+      object: "opportunities",
     },
     {
       label: "Open Leads",
@@ -192,6 +206,7 @@ export default function Dashboard() {
       sub: "new · contacted · qualified",
       icon: Target,
       to: "/leads",
+      object: "leads",
     },
     {
       label: "Active Projects",
@@ -208,6 +223,7 @@ export default function Dashboard() {
       to: "/time_entries",
     },
   ];
+  const tiles = stats.filter((s) => isOn(s.object));
 
   return (
     <div>
@@ -226,8 +242,12 @@ export default function Dashboard() {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
-        {stats.map((s) => {
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8 ${
+          tiles.length >= 4 ? "xl:grid-cols-4" : tiles.length === 3 ? "xl:grid-cols-3" : ""
+        }`}
+      >
+        {tiles.map((s) => {
           const Icon = s.icon;
           return (
             <Link
@@ -254,8 +274,9 @@ export default function Dashboard() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className={`grid grid-cols-1 gap-6 ${oppsOn ? "xl:grid-cols-2" : ""}`}>
         {/* Pipeline by stage */}
+        {oppsOn && (
         <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)] mb-5">
             Pipeline by Stage
@@ -290,6 +311,7 @@ export default function Dashboard() {
             </p>
           )}
         </section>
+        )}
 
         {/* Recent activity */}
         <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
@@ -324,7 +346,7 @@ export default function Dashboard() {
         </section>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-6">
+      <div className={`grid grid-cols-1 gap-6 mt-6 ${oppsOn ? "xl:grid-cols-3" : "xl:grid-cols-2"}`}>
         {/* Revenue last 6 months */}
         <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <div className="flex items-center justify-between gap-3 mb-5">
@@ -397,6 +419,7 @@ export default function Dashboard() {
         </section>
 
         {/* Closing this month */}
+        {oppsOn && (
         <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-6">
           <div className="flex items-center justify-between gap-3 mb-5">
             <h3 className="font-[var(--font-heading)] font-semibold text-[var(--foreground)]">
@@ -439,6 +462,7 @@ export default function Dashboard() {
             </ul>
           )}
         </section>
+        )}
       </div>
 
       {/* Diamond divider */}

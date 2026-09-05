@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { insertAudit } from "../lib/audit";
 import { NAV_OBJECTS, OBJECTS, type FieldDef } from "../lib/objects";
+import { useVisibleObjects } from "../lib/visibility";
 import {
   Button,
   ErrorNote,
@@ -100,10 +101,22 @@ export default function AutomationRuleForm({
 }) {
   const { profile } = useAuth();
   const isEdit = !!rule;
+  const visible = useVisibleObjects();
+  const automatable = useMemo(
+    () => AUTOMATABLE.filter((o) => visible.includes(o)),
+    [visible],
+  );
 
   const [name, setName] = useState(rule?.name ?? "");
   const [description, setDescription] = useState(rule?.description ?? "");
-  const [objectName, setObjectName] = useState(rule?.object_name ?? "opportunities");
+  const [objectName, setObjectName] = useState(
+    () => rule?.object_name ?? automatable[0] ?? "accounts",
+  );
+  // A rule on an object that has since been switched off stays editable: its
+  // object is listed for this form even though nothing else offers it.
+  const objectChoices = automatable.includes(objectName)
+    ? automatable
+    : [objectName, ...automatable];
   const [trigger, setTrigger] = useState(rule?.trigger_event ?? "created");
   const [triggerField, setTriggerField] = useState(rule?.trigger_field ?? "");
   const [match, setMatch] = useState(rule?.conditions?.match ?? "all");
@@ -250,7 +263,7 @@ export default function AutomationRuleForm({
                 value={objectName}
                 onChange={(e) => setObjectName(e.target.value)}
               >
-                {AUTOMATABLE.map((o) => (
+                {objectChoices.map((o) => (
                   <option key={o} value={o}>
                     {OBJECTS[o]?.plural ?? o}
                   </option>

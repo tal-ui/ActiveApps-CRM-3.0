@@ -23,16 +23,20 @@ export default function LeadConvertModal({
   lead,
   onClose,
   onConverted,
+  allowOpportunity = true,
 }: {
   lead: Record<string, unknown>;
   onClose: () => void;
   onConverted: (accountId: string) => void;
+  /** False when Opportunities is switched off: the conversion still creates
+   *  the account and contact, and the deal step is not offered. */
+  allowOpportunity?: boolean;
 }) {
   const { profile } = useAuth();
   const [accountName, setAccountName] = useState(
     String(lead.company ?? `${lead.last_name ?? ""} Co.`).trim(),
   );
-  const [createOpp, setCreateOpp] = useState(true);
+  const [createOpp, setCreateOpp] = useState(allowOpportunity);
   const [oppName, setOppName] = useState(
     `${String(lead.company ?? lead.last_name ?? "New Client")} — New Business`,
   );
@@ -254,13 +258,15 @@ export default function LeadConvertModal({
             </div>
           )}
         </div>
-        <div className="pt-1">
-          <Toggle
-            checked={createOpp}
-            onChange={setCreateOpp}
-            label="Create an Opportunity"
-          />
-        </div>
+        {allowOpportunity && (
+          <div className="pt-1">
+            <Toggle
+              checked={createOpp}
+              onChange={setCreateOpp}
+              label="Create an Opportunity"
+            />
+          </div>
+        )}
         {createOpp && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[var(--section-darker)] border border-[var(--hairline)] rounded-[var(--radius-md)] p-4">
             <div className="sm:col-span-2">

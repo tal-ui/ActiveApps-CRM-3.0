@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
-import { NAV_OBJECTS, OBJECTS } from "../../lib/objects";
+import { OBJECTS } from "../../lib/objects";
+import { useVisibleObjects } from "../../lib/visibility";
 import {
   CUSTOM_FIELD_TYPES,
   useCustomFields,
@@ -48,6 +49,7 @@ function FieldModal({
   onSaved: () => void;
 }) {
   const isEdit = !!field;
+  const visibleObjects = useVisibleObjects();
   const [label, setLabel] = useState(field?.label ?? "");
   const [fieldName, setFieldName] = useState(field?.field_name ?? "");
   const [nameTouched, setNameTouched] = useState(isEdit);
@@ -240,7 +242,7 @@ function FieldModal({
                 onChange={(e) => setRelatedObject(e.target.value)}
               >
                 <option value="">— Select —</option>
-                {NAV_OBJECTS.map((o) => (
+                {visibleObjects.map((o) => (
                   <option key={o} value={o}>
                     {OBJECTS[o].plural}
                   </option>
@@ -316,6 +318,7 @@ function FieldModal({
 
 export default function CustomFieldsPage() {
   const [objectName, setObjectName] = useState("accounts");
+  const visibleObjects = useVisibleObjects();
   const { defs, refresh } = useCustomFields(objectName, true);
   const [editing, setEditing] = useState<CustomFieldDef | null>(null);
   const [showNew, setShowNew] = useState(false);
@@ -352,7 +355,7 @@ export default function CustomFieldsPage() {
             onChange={(e) => setObjectName(e.target.value)}
             className="w-52"
           >
-            {NAV_OBJECTS.map((o) => (
+            {visibleObjects.map((o) => (
               <option key={o} value={o}>
                 {OBJECTS[o].plural}
               </option>

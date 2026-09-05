@@ -165,6 +165,32 @@ export const HELP: Record<string, HelpTopic> = {
     `,
   },
 
+  "/settings/objects": {
+    title: "Objects",
+    body: `
+      Switch off the parts of the CRM this workspace does not use. A hidden
+      object leaves the sidebar, the command palette, dashboards, quick
+      actions, related lists and lookup fields — the app behaves as if it
+      were never there, and its pages redirect to the dashboard so an old
+      bookmark still lands somewhere useful.
+
+      ## What stays
+      - **Records.** Nothing is deleted. Switch the object back on and it
+        all returns, exactly as it was.
+      - **Automation rules and webhooks** on the object keep firing. They
+        run in the database; this is a display setting.
+      - **Required links.** A form that must point at a hidden object still
+        shows that field, so a save can never fail on a missing value.
+
+      ## Always on
+      Accounts, Projects, Tasks, Time Entries, Monthly Summaries and
+      Invoices are the spine of the workspace: time is logged against a
+      project and a task, rolls up into a monthly summary for an account,
+      and is billed on an invoice. Hiding any one would break the others,
+      so they cannot be switched off.
+    `,
+  },
+
   "/settings/invoicing": {
     title: "Tax Invoicing",
     body: `

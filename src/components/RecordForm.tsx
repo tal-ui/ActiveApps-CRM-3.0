@@ -5,6 +5,7 @@ import { OBJECTS, recordTitle, type FieldDef } from "../lib/objects";
 import { dateToMs, msToDateInput } from "../lib/format";
 import { invalidateLookup, useLookupOptions, type LookupOption } from "../lib/lookups";
 import { useAuth } from "../lib/auth";
+import { useObjectFilter } from "../lib/visibility";
 import {
   fetchValueRows,
   missingRequired,
@@ -144,9 +145,19 @@ export default function RecordForm({
   const { profile } = useAuth();
   const isEdit = !!record;
 
+  const isOn = useObjectFilter();
   const formFields = useMemo(
-    () => def.fields.filter((f) => !f.hidden && !f.readOnly),
-    [def],
+    // A lookup to a switched-off object is dropped from the form — unless it
+    // is required, in which case it stays: absent, the insert would reach
+    // Postgres and fail on the NOT NULL constraint with a raw error.
+    () =>
+      def.fields.filter(
+        (f) =>
+          !f.hidden &&
+          !f.readOnly &&
+          (f.type !== "lookup" || f.required || isOn(f.lookup)),
+      ),
+    [def, isOn],
   );
 
   const [values, setValues] = useState<Record<string, string | boolean>>(() => {

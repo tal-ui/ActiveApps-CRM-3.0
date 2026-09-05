@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { insertAudit } from "../lib/audit";
 import { OBJECTS } from "../lib/objects";
+import { useVisibleObjects } from "../lib/visibility";
 import {
   Button,
   ErrorNote,
@@ -52,12 +53,17 @@ export default function WebhookForm({
 }) {
   const { profile } = useAuth();
   const isEdit = !!webhook;
+  const visible = useVisibleObjects();
+  const eventObjects = useMemo(
+    () => EVENT_OBJECTS.filter((o) => visible.includes(o)),
+    [visible],
+  );
 
   const [name, setName] = useState(webhook?.name ?? "");
   const [url, setUrl] = useState(webhook?.url ?? "");
   const [events, setEvents] = useState<string[]>(webhook?.events ?? []);
   const [secret, setSecret] = useState(isEdit ? "" : newSecret());
-  const [addObject, setAddObject] = useState("opportunities");
+  const [addObject, setAddObject] = useState(() => eventObjects[0] ?? "accounts");
   const [addWhen, setAddWhen] = useState("updated");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -165,7 +171,7 @@ export default function WebhookForm({
               onChange={(e) => setAddObject(e.target.value)}
               className="!w-auto flex-1 min-w-[9rem]"
             >
-              {EVENT_OBJECTS.map((o) => (
+              {eventObjects.map((o) => (
                 <option key={o} value={o}>
                   {OBJECTS[o]?.plural ?? o}
                 </option>

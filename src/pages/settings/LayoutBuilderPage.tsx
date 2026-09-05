@@ -29,7 +29,8 @@ import {
   Save,
   X,
 } from "lucide-react";
-import { NAV_OBJECTS, OBJECTS } from "../../lib/objects";
+import { OBJECTS } from "../../lib/objects";
+import { useVisibleObjects } from "../../lib/visibility";
 import { useCustomFields, type CustomFieldDef } from "../../lib/customFields";
 import {
   CF_PREFIX,
@@ -178,6 +179,7 @@ function SectionDropZone({ sectionId, children }: { sectionId: string; children:
 export default function LayoutBuilderPage() {
   const { profile } = useAuth();
   const [objectName, setObjectName] = useState("accounts");
+  const visibleObjects = useVisibleObjects();
   const { defs: customDefs } = useCustomFields(objectName);
   const [layout, setLayout] = useState<LayoutJson | null>(null);
   const [layoutId, setLayoutId] = useState<string | null>(null);
@@ -473,7 +475,7 @@ export default function LayoutBuilderPage() {
             onChange={(e) => setObjectName(e.target.value)}
             className="w-52"
           >
-            {NAV_OBJECTS.map((o) => (
+            {visibleObjects.map((o) => (
               <option key={o} value={o}>
                 {OBJECTS[o].plural}
               </option>

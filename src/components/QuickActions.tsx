@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckSquare, FolderKanban, Target } from "lucide-react";
 import { OBJECTS } from "../lib/objects";
+import { useVisibleObjects } from "../lib/visibility";
 import RecordForm from "./RecordForm";
 
 const ACTIONS = [
@@ -17,11 +18,12 @@ const ACTIONS = [
 export default function QuickActions() {
   const [creating, setCreating] = useState<string | null>(null);
   const navigate = useNavigate();
+  const visible = useVisibleObjects();
 
   return (
     <>
       <div className="hidden sm:flex items-center gap-1.5">
-        {ACTIONS.map(({ object, icon: Icon }) => {
+        {ACTIONS.filter((a) => visible.includes(a.object)).map(({ object, icon: Icon }) => {
           const def = OBJECTS[object];
           return (
             <button

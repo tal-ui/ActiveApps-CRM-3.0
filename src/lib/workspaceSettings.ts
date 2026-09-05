@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "./supabase";
+import { SWITCHABLE_OBJECTS } from "./objects";
 import { DEFAULT_CURRENCY } from "./format";
 import { DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT } from "./emailTemplateText";
 
@@ -43,6 +44,10 @@ export interface WorkspaceSettings {
   /** Includes the sign-off. One field, not body + signature: two would need a
    *  join rule nobody remembers, for six lines of text. */
   emailBodyTemplate: string;
+  /** Objects an admin switched off on Settings → Objects. Only switchable
+   *  names survive coercion, so a core object can never be hidden by a
+   *  stale or hand-edited value. See lib/visibility.ts for what "off" means. */
+  hiddenObjects: string[];
 }
 
 export const DEFAULT_VAT_RATE = 18;
@@ -67,6 +72,7 @@ export const EMPTY_SETTINGS: WorkspaceSettings = {
   emailDmarcRua: "",
   emailSubjectTemplate: DEFAULT_EMAIL_SUBJECT,
   emailBodyTemplate: DEFAULT_EMAIL_BODY,
+  hiddenObjects: [],
 };
 
 function coerce(raw: Record<string, unknown>): WorkspaceSettings {
@@ -75,6 +81,10 @@ function coerce(raw: Record<string, unknown>): WorkspaceSettings {
     return Number.isFinite(n) ? n : fallback;
   };
   const str = (v: unknown, fallback = "") => (v == null ? fallback : String(v));
+  const strList = (v: unknown, allowed: readonly string[]) =>
+    Array.isArray(v)
+      ? v.filter((x): x is string => typeof x === "string" && allowed.includes(x))
+      : [];
   const businessType = str(raw.issuerBusinessType, "osek_murshe");
   return {
     workspaceName: str(raw.workspaceName),
@@ -101,33 +111,65 @@ function coerce(raw: Record<string, unknown>): WorkspaceSettings {
     emailDmarcRua: str(raw.emailDmarcRua),
     emailSubjectTemplate: str(raw.emailSubjectTemplate, DEFAULT_EMAIL_SUBJECT),
     emailBodyTemplate: str(raw.emailBodyTemplate, DEFAULT_EMAIL_BODY),
+    hiddenObjects: strList(raw.hiddenObjects, SWITCHABLE_OBJECTS),
   };
 }
 
-// Module-level cache, same idiom as lib/lookups.ts.
+// Module-level cache plus a listener set — the same shape as lib/theme.ts.
+// The row is read once per session; when a settings page saves it, every
+// mounted consumer re-renders on the same tick, so the sidebar reflects a
+// hidden object the moment the toggle lands.
+//
+// `snapshot` is what consumers read and is never null: while the cache is
+// invalidated they keep the last known values rather than flashing defaults.
 let cache: WorkspaceSettings | null = null;
+let snapshot: WorkspaceSettings = EMPTY_SETTINGS;
 let pending: Promise<WorkspaceSettings> | null = null;
+const listeners = new Set<() => void>();
+
+function publish(next: WorkspaceSettings) {
+  cache = next;
+  snapshot = next;
+  listeners.forEach((l) => l());
+}
 
 export async function fetchWorkspaceSettings(): Promise<WorkspaceSettings> {
   if (cache) return cache;
   if (pending) return pending;
   pending = (async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("workspace_settings")
       .select("settings")
       .limit(1)
       .maybeSingle();
+    // A failed read is not cached: the app runs on the last known values and
+    // the next consumer tries the database again.
+    if (error) return snapshot;
     const raw = ((data as { settings?: Record<string, unknown> } | null)
       ?.settings ?? {}) as Record<string, unknown>;
-    cache = coerce(raw);
+    publish(coerce(raw));
+    return snapshot;
+  })().finally(() => {
     pending = null;
-    return cache;
-  })();
+  });
   return pending;
 }
 
+/** Drop the cached row so the next read hits the database. */
 export function invalidateWorkspaceSettings() {
   cache = null;
+}
+
+/** The last settings read, synchronously. Defaults until the first fetch resolves. */
+export function getWorkspaceSettings(): WorkspaceSettings {
+  return snapshot;
+}
+
+export function subscribeWorkspaceSettings(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /**
@@ -164,22 +206,20 @@ export async function saveWorkspaceSettings(
         .insert({ id: "default", settings: merged, updated_at: Date.now() });
 
   if (writeError) return { error: writeError.message, settings: merged };
-  invalidateWorkspaceSettings();
+  // The merged row is exactly what the database now holds, so it becomes the
+  // cache directly — no round trip, and no window where consumers see defaults.
+  publish(coerce(merged));
   return { error: null, settings: merged };
 }
 
 export function useWorkspaceSettings(): WorkspaceSettings {
-  const [settings, setSettings] = useState<WorkspaceSettings>(
-    cache ?? EMPTY_SETTINGS,
+  const settings = useSyncExternalStore(
+    subscribeWorkspaceSettings,
+    getWorkspaceSettings,
+    getWorkspaceSettings,
   );
   useEffect(() => {
-    let mounted = true;
-    fetchWorkspaceSettings().then((s) => {
-      if (mounted) setSettings(s);
-    });
-    return () => {
-      mounted = false;
-    };
+    void fetchWorkspaceSettings();
   }, []);
   return settings;
 }

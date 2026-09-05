@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { fmtCurrency } from "../lib/format";
+import { useObjectOn } from "../lib/visibility";
 
 const OPEN_STAGES = ["discovery", "qualification", "proposal", "negotiation"];
 
@@ -15,14 +16,17 @@ interface Stats {
 
 export default function AccountInsights({ accountId }: { accountId: string }) {
   const [stats, setStats] = useState<Stats | null>(null);
+  const oppsOn = useObjectOn("opportunities");
 
   useEffect(() => {
     async function load() {
       const [oppRes, projRes, invRes] = await Promise.all([
-        supabase
-          .from("opportunities")
-          .select("stage, amount")
-          .eq("account_id", accountId),
+        oppsOn
+          ? supabase
+              .from("opportunities")
+              .select("stage, amount")
+              .eq("account_id", accountId)
+          : Promise.resolve({ data: null }),
         supabase
           .from("projects")
           .select("id", { count: "exact", head: true })
@@ -55,12 +59,14 @@ export default function AccountInsights({ accountId }: { accountId: string }) {
       });
     }
     load();
-  }, [accountId]);
+  }, [accountId, oppsOn]);
 
   if (!stats) return null;
 
   const items = [
-    { label: "Open Pipeline", value: fmtCurrency(stats.pipeline), sub: `${stats.openOpps} deals` },
+    ...(oppsOn
+      ? [{ label: "Open Pipeline", value: fmtCurrency(stats.pipeline), sub: `${stats.openOpps} deals` }]
+      : []),
     { label: "Active Projects", value: String(stats.activeProjects), sub: "in delivery" },
     { label: "Total Invoiced", value: fmtCurrency(stats.invoiced), sub: "sent · paid · overdue" },
     { label: "Collected", value: fmtCurrency(stats.paid), sub: "paid invoices" },
@@ -73,7 +79,7 @@ export default function AccountInsights({ accountId }: { accountId: string }) {
   ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+    <div className={`grid grid-cols-2 gap-4 mb-6 ${oppsOn ? "md:grid-cols-5" : "md:grid-cols-4"}`}>
       {items.map((it) => (
         <div
           key={it.label}

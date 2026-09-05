@@ -9,6 +9,7 @@ import {
   type RelatedListDef,
 } from "../lib/objects";
 import { invalidateLookup, useLookupMaps } from "../lib/lookups";
+import { useObjectFilter } from "../lib/visibility";
 import { timeAgo } from "../lib/format";
 import {
   fetchValueRows,
@@ -96,9 +97,19 @@ export default function RecordPage() {
   const [cfRows, setCfRows] = useState<Record<string, CustomFieldValueRow>>({});
   const [layout, setLayout] = useState<LayoutJson | null>(null);
 
+  // Lookups to a switched-off object are left out, as on the form — except a
+  // required one, which stays so the page shows what the form will ask for.
+  const isOn = useObjectFilter();
   const visibleFields = useMemo(
-    () => (def ? def.fields.filter((f) => !f.hidden) : []),
-    [def],
+    () =>
+      def
+        ? def.fields.filter(
+            (f) =>
+              !f.hidden &&
+              (f.type !== "lookup" || f.required || isOn(f.lookup)),
+          )
+        : [],
+    [def, isOn],
   );
 
   const lookupObjects = useMemo(
@@ -244,7 +255,7 @@ export default function RecordPage() {
 
   /* Related lists: layout order/visibility if configured */
   const relatedLists: (RelatedListDef & { width: BlockWidth })[] = useMemo(() => {
-    const base = def?.relatedLists ?? [];
+    const base = (def?.relatedLists ?? []).filter((rl) => isOn(rl.object));
     const withWidth = (rl: RelatedListDef, stored?: BlockWidth) => ({
       ...rl,
       width: stored ?? rl.width ?? ("full" as BlockWidth),
@@ -258,7 +269,7 @@ export default function RecordPage() {
         return b ? withWidth(b, rl.width) : null;
       })
       .filter((b): b is RelatedListDef & { width: BlockWidth } => !!b);
-  }, [def, layout]);
+  }, [def, layout, isOn]);
 
   if (!def) return <EmptyState message={`Unknown object: ${object}`} />;
   if (loading) return <Spinner />;
@@ -472,7 +483,7 @@ export default function RecordPage() {
                 onChanged={() => setReload((r) => r + 1)}
               />
             )}
-            {object === "opportunities" && (
+            {object === "opportunities" && isOn("quotes") && (
               <Button variant="ghost" onClick={() => setShowQuoteCreate(true)}>
                 <FileCheck2 size={15} strokeWidth={1.5} />
                 Create Quote
@@ -609,6 +620,7 @@ export default function RecordPage() {
       {showConvert && (
         <LeadConvertModal
           lead={record}
+          allowOpportunity={isOn("opportunities")}
           onClose={() => setShowConvert(false)}
           onConverted={(accountId) => {
             setShowConvert(false);

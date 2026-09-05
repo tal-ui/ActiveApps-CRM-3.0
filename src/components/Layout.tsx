@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Banknote,
+  Boxes,
   CalendarRange,
   Calculator,
   ChevronDown,
@@ -23,6 +24,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { OBJECTS } from "../lib/objects";
+import { PAGE_OBJECT, useObjectFilter } from "../lib/visibility";
 import { useAuth } from "../lib/auth";
 import TimerWidget from "./TimerWidget";
 import ThemeToggle from "./ThemeToggle";
@@ -35,12 +37,15 @@ interface NavEntry {
   label: string;
   icon: LucideIcon;
   adminOnly?: boolean;
+  /** The object this entry is about — hidden with it (see lib/visibility.ts). */
+  object?: string;
 }
 
 const objEntry = (name: string): NavEntry => ({
   to: `/${name}`,
   label: OBJECTS[name].plural,
   icon: OBJECTS[name].icon,
+  object: name,
 });
 
 // Sidebar topics: each group collapses, remembers its state, and auto-opens
@@ -80,6 +85,7 @@ const NAV_GROUPS: { key: string; label: string; items: NavEntry[] }[] = [
     key: "settings",
     label: "Settings & Setup",
     items: [
+      { to: "/settings/objects", label: "Objects", icon: Boxes, adminOnly: true },
       { to: "/settings/custom-fields", label: "Custom Fields", icon: SlidersHorizontal, adminOnly: true },
       { to: "/settings/layouts", label: "Page Layouts", icon: LayoutPanelLeft, adminOnly: true },
       { to: "/settings/slack", label: "Slack", icon: Slack, adminOnly: true },
@@ -102,6 +108,7 @@ export default function Layout() {
   const { profile, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const isOn = useObjectFilter();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
@@ -228,7 +235,9 @@ export default function Layout() {
 
             {NAV_GROUPS.map((group) => {
               const items = group.items.filter(
-                (it) => !it.adminOnly || isAdmin,
+                (it) =>
+                  (!it.adminOnly || isAdmin) &&
+                  isOn(it.object ?? PAGE_OBJECT[it.to]),
               );
               if (items.length === 0) return null;
               const open = groupOpen(group.key);

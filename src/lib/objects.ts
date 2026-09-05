@@ -673,6 +673,26 @@ export const NAV_OBJECTS = [
   "services",
 ];
 
+/**
+ * The spine of the workspace: time is logged against a project and a task,
+ * rolls up into a monthly summary for an account, and is billed on an
+ * invoice. Switching any of these off would not hide a feature, it would
+ * break the ones left on — so Settings → Objects locks them.
+ */
+export const CORE_OBJECTS: ReadonlySet<string> = new Set([
+  "accounts",
+  "projects",
+  "tasks",
+  "time_entries",
+  "monthly_summaries",
+  "invoices",
+]);
+
+/** Objects an admin may switch off: everything in the nav that is not core. */
+export const SWITCHABLE_OBJECTS: readonly string[] = NAV_OBJECTS.filter(
+  (o) => !CORE_OBJECTS.has(o),
+);
+
 export function getObject(name: string): ObjectDef | undefined {
   return OBJECTS[name];
 }
