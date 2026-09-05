@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckSquare, List } from "lucide-react";
+import { CheckSquare, List, Plus } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { OBJECTS, type PicklistOption } from "../lib/objects";
 import { useLookupMaps } from "../lib/lookups";
 import { fmtDate } from "../lib/format";
 import { Badge, Button, EmptyState, ErrorNote, Spinner } from "../components/ui";
 import KanbanBoard from "../components/KanbanBoard";
+import RecordForm from "../components/RecordForm";
 import HelpButton from "../components/HelpButton";
 
 interface TaskRow {
@@ -50,6 +51,7 @@ function TaskCardBody({
 
 export default function TaskBoardPage() {
   const navigate = useNavigate();
+  const [creating, setCreating] = useState(false);
   const [tasks, setTasks] = useState<TaskRow[] | null>(null);
   const [profiles, setProfiles] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -91,32 +93,47 @@ export default function TaskBoardPage() {
     return null;
   }
 
-  if (!tasks) return <Spinner />;
-
-  return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
-            <CheckSquare size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
-                Task Board
-              </h1>
-              <HelpButton topic="/tasks/board" />
-            </div>
-            <p className="label-mono">
-              {openCount} open task{openCount === 1 ? "" : "s"} · {tasks.length} total
-            </p>
-          </div>
+  const header = (
+    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
+          <CheckSquare size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
         </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
+              Task Board
+            </h1>
+            <HelpButton topic="/tasks/board" />
+          </div>
+          <p className="label-mono">
+            {openCount} open task{openCount === 1 ? "" : "s"} · {(tasks ?? []).length} total
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={() => navigate("/tasks")}>
           <List size={15} strokeWidth={1.5} />
           List
         </Button>
+        <Button onClick={() => setCreating(true)}>
+          <Plus size={16} strokeWidth={2} />
+          New Task
+        </Button>
       </div>
+    </div>
+  );
+
+  if (!tasks) return (
+      <div>
+        {header}
+        <Spinner />
+      </div>
+    );
+
+  return (
+    <div>
+      {header}
 
       {error && (
         <div className="mb-4">
@@ -125,7 +142,15 @@ export default function TaskBoardPage() {
       )}
 
       {tasks.length === 0 ? (
-        <EmptyState message="No tasks yet. Create one from the Tasks list." />
+        <EmptyState
+          message="No tasks yet."
+          action={
+            <Button onClick={() => setCreating(true)}>
+              <Plus size={16} strokeWidth={2} />
+              New Task
+            </Button>
+          }
+        />
       ) : (
         <KanbanBoard<TaskRow>
           items={tasks}
@@ -151,6 +176,17 @@ export default function TaskBoardPage() {
           onOpen={(t) => navigate(`/tasks/${t.id}`)}
           onError={setError}
           emptyLabel="Drop tasks here"
+        />
+      )}
+      {creating && (
+        <RecordForm
+          object="tasks"
+          record={null}
+          onClose={() => setCreating(false)}
+          onSaved={(id) => {
+            setCreating(false);
+            navigate(`/tasks/${id}`);
+          }}
         />
       )}
     </div>

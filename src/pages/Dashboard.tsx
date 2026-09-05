@@ -152,8 +152,6 @@ export default function Dashboard() {
     };
   }, [profile?.id]);
 
-  if (loading) return <Spinner />;
-
   const openOpps = opps.filter((o) => OPEN_STAGES.includes(o.stage));
   const pipelineValue = openOpps.reduce((s, o) => s + Number(o.amount ?? 0), 0);
   const stageTotals = OPEN_STAGES.map((stage) => ({
@@ -241,6 +239,10 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {loading ? (
+        <Spinner />
+      ) : (
+        <>
       {/* Stat cards */}
       <div
         className={`grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8 ${
@@ -474,6 +476,8 @@ export default function Dashboard() {
       <p className="text-center text-xs text-[var(--text-muted)] pb-4">
         ActiveApps CRM 3.0 · Tech Orchestration
       </p>
+        </>
+      )}
     </div>
   );
 }

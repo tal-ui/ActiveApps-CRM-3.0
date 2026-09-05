@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileDown, Mail, Receipt } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { fmtDate } from "../lib/format";
 import { invalidateLookup } from "../lib/lookups";
 import { useAuth, type Profile } from "../lib/auth";
 import { insertAudit } from "../lib/audit";
@@ -237,7 +238,7 @@ export default function MonthlySummaryActions({
 
       {emailedAt && (
         <span className="label-mono self-center">
-          emailed {new Date(emailedAt).toLocaleDateString()}
+          emailed {fmtDate(emailedAt)}
         </span>
       )}
 

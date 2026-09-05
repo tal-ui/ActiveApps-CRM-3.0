@@ -18,6 +18,7 @@ import { CustomFieldInput } from "./customFields";
 import SearchableSelect from "./SearchableSelect";
 import {
   Button,
+  ConfirmModal,
   ErrorNote,
   FieldLabel,
   Input,
@@ -279,6 +280,10 @@ export default function RecordForm({
   // Custom fields (EAV)
   const { defs: customDefs } = useCustomFields(object);
   const [cfInputs, setCfInputs] = useState<Record<string, CfInput>>({});
+  // Set by any user edit; the automatic fills (dependent lookups, defaults)
+  // do not count, so an untouched form still closes without a question.
+  const [touched, setTouched] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [cfExisting, setCfExisting] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -308,7 +313,15 @@ export default function RecordForm({
   }, [customDefs, record, object]);
 
   function set(name: string, value: string | boolean) {
+    setTouched(true);
     setValues((prev) => ({ ...prev, [name]: value }));
+  }
+
+  // Escape, the backdrop, the X and Cancel all arrive here: a form with edits
+  // asks before they are thrown away.
+  function requestClose() {
+    if (touched) setConfirmDiscard(true);
+    else onClose();
   }
 
   async function onSubmit(e: FormEvent) {
@@ -345,6 +358,17 @@ export default function RecordForm({
         payload[f.name] = v === "" ? null : v;
       } else {
         payload[f.name] = v === "" ? null : v;
+      }
+    }
+
+    // The link that opened the form travels with it. A related list passes
+    // the parent's id as a prefill, and that column may be read-only on the
+    // form or not a declared field at all — it is the *reason* the form was
+    // opened from there, so it is written whether or not it was rendered.
+    // Create only: an edit keeps what the row already has.
+    if (!isEdit && prefill) {
+      for (const [k, v] of Object.entries(prefill)) {
+        if (payload[k] == null && v != null) payload[k] = v;
       }
     }
 
@@ -417,7 +441,7 @@ export default function RecordForm({
   return (
     <Modal
       title={isEdit ? `Edit ${def.singular}` : `New ${def.singular}`}
-      onClose={onClose}
+      onClose={requestClose}
       wide
     >
       <form onSubmit={onSubmit}>
@@ -529,9 +553,10 @@ export default function RecordForm({
                   <CustomFieldInput
                     def={cf}
                     value={cfInputs[cf.id] ?? rowToInput(cf)}
-                    onChange={(v) =>
-                      setCfInputs((prev) => ({ ...prev, [cf.id]: v }))
-                    }
+                    onChange={(v) => {
+                      setTouched(true);
+                      setCfInputs((prev) => ({ ...prev, [cf.id]: v }));
+                    }}
                   />
                 </div>
               ))}
@@ -540,7 +565,7 @@ export default function RecordForm({
         )}
 
         <div className="flex justify-end gap-3 mt-7">
-          <Button type="button" variant="subtle" onClick={onClose}>
+          <Button type="button" variant="subtle" onClick={requestClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={busy}>
@@ -548,6 +573,20 @@ export default function RecordForm({
           </Button>
         </div>
       </form>
+      {confirmDiscard && (
+        <ConfirmModal
+          title="Discard changes?"
+          confirmLabel="Discard"
+          destructive
+          onConfirm={onClose}
+          onClose={() => setConfirmDiscard(false)}
+        >
+          <p>
+            This {def.singular.toLowerCase()} has unsaved changes. Closing
+            throws them away.
+          </p>
+        </ConfirmModal>
+      )}
     </Modal>
   );
 }

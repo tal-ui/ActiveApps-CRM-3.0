@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import {
-  BrowserRouter,
   Navigate,
   Outlet,
   Route,
-  Routes,
+  RouterProvider,
+  createBrowserRouter,
+  createRoutesFromElements,
   useLocation,
   useParams,
 } from "react-router-dom";
@@ -95,11 +96,12 @@ function RequireAdmin() {
   return <Outlet />;
 }
 
-export default function App() {
-  return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+// A data router rather than <BrowserRouter>: it is what makes useBlocker
+// available, so a page with unsaved work (the layout builder) can ask before
+// an in-app navigation discards it.
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <>
           <Route path="/login" element={<Login />} />
           <Route element={<Protected />}>
             <Route path="/" element={<Dashboard />} />
@@ -130,8 +132,14 @@ export default function App() {
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+    </>,
+  ),
+);
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <RouterProvider router={router} />
     </AuthProvider>
   );
 }

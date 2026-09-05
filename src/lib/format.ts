@@ -76,6 +76,13 @@ export function fmtHours(n: number | string | null | undefined): string {
   return `${num.toFixed(1)}h`;
 }
 
+/** File sizes in attachment lists: "12 KB", "1.4 MB". */
+export function fmtBytes(n: number | null | undefined): string {
+  if (!n) return "—";
+  if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function timeAgo(ms: number | null | undefined): string {
   if (!ms) return "—";
   const diff = Date.now() - Number(ms);

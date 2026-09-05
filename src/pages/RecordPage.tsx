@@ -272,7 +272,19 @@ export default function RecordPage() {
   }, [def, layout, isOn]);
 
   if (!def) return <EmptyState message={`Unknown object: ${object}`} />;
-  if (loading) return <Spinner />;
+  if (loading)
+    return (
+      <div>
+        <Link
+          to={`/${object}`}
+          className="inline-flex items-center gap-1.5 text-[var(--text-dim)] hover:text-[var(--mint)] text-sm cursor-pointer transition-colors mb-5"
+        >
+          <ArrowLeft size={14} strokeWidth={1.5} />
+          {def.plural}
+        </Link>
+        <Spinner />
+      </div>
+    );
   if (!record) return <EmptyState message={`${def.singular} not found.`} />;
 
   const Icon = def.icon;

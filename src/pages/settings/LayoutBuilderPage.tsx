@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useBlocker } from "react-router-dom";
 import {
   DndContext,
   DragOverlay,
@@ -45,7 +46,15 @@ import {
   type LayoutSection,
 } from "../../lib/layouts";
 import { useAuth } from "../../lib/auth";
-import { Button, ErrorNote, Input, Select, Spinner, Toggle } from "../../components/ui";
+import {
+  Button,
+  ConfirmModal,
+  ErrorNote,
+  Input,
+  Select,
+  Spinner,
+  Toggle,
+} from "../../components/ui";
 import HelpButton from "../../components/HelpButton";
 
 /* ---------- helpers ---------- */
@@ -188,6 +197,18 @@ export default function LayoutBuilderPage() {
   const [activeDragLabel, setActiveDragLabel] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
+
+  // Unsaved work is guarded both ways: the browser's own prompt on reload or
+  // close, and a dialog on in-app navigation.
+  const blocker = useBlocker(dirty);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const [error, setError] = useState("");
 
   const def = OBJECTS[objectName];
@@ -544,14 +565,14 @@ export default function LayoutBuilderPage() {
                       </button>
                     ))}
                   </div>
-                  <button
+                  <button aria-label="Move up"
                     onClick={() => moveSection(section.id, -1)}
                     disabled={si === 0}
                     className="p-1.5 text-[var(--text-faint)] hover:text-[var(--mint)] disabled:opacity-30 cursor-pointer"
                   >
                     <ArrowUp size={14} strokeWidth={1.5} />
                   </button>
-                  <button
+                  <button aria-label="Move down"
                     onClick={() => moveSection(section.id, 1)}
                     disabled={si === layout.sections.length - 1}
                     className="p-1.5 text-[var(--text-faint)] hover:text-[var(--mint)] disabled:opacity-30 cursor-pointer"
@@ -698,14 +719,14 @@ export default function LayoutBuilderPage() {
                       >
                         {rl.title}
                       </span>
-                      <button
+                      <button aria-label="Move up"
                         onClick={() => moveRelatedList(idx, -1)}
                         disabled={idx === 0}
                         className="p-0.5 text-[var(--text-faint)] hover:text-[var(--mint)] disabled:opacity-30 cursor-pointer"
                       >
                         <ArrowUp size={13} strokeWidth={1.5} />
                       </button>
-                      <button
+                      <button aria-label="Move down"
                         onClick={() => moveRelatedList(idx, 1)}
                         disabled={idx === layout.relatedLists.length - 1}
                         className="p-0.5 text-[var(--text-faint)] hover:text-[var(--mint)] disabled:opacity-30 cursor-pointer"
@@ -729,6 +750,17 @@ export default function LayoutBuilderPage() {
           )}
         </DragOverlay>
       </DndContext>
+      {blocker.state === "blocked" && (
+        <ConfirmModal
+          title="Leave without saving?"
+          confirmLabel="Leave"
+          destructive
+          onConfirm={() => blocker.proceed()}
+          onClose={() => blocker.reset()}
+        >
+          <p>This layout has unsaved changes. Leaving the page discards them.</p>
+        </ConfirmModal>
+      )}
     </div>
   );
 }

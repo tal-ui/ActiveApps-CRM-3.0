@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Kanban } from "lucide-react";
+import { Kanban, Plus } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { OBJECTS, type PicklistOption } from "../lib/objects";
 import { useLookupMaps } from "../lib/lookups";
 import { fmtCurrency, fmtDate } from "../lib/format";
-import { EmptyState, ErrorNote, Spinner } from "../components/ui";
+import { Button, EmptyState, ErrorNote, Spinner } from "../components/ui";
 import KanbanBoard from "../components/KanbanBoard";
+import RecordForm from "../components/RecordForm";
 import HelpButton from "../components/HelpButton";
 
 interface Opportunity {
@@ -69,6 +70,7 @@ function DealCardBody({
 
 export default function PipelinePage() {
   const navigate = useNavigate();
+  const [creating, setCreating] = useState(false);
   const [opps, setOpps] = useState<Opportunity[] | null>(null);
   const [error, setError] = useState("");
   const maps = useLookupMaps(["accounts"]);
@@ -136,30 +138,43 @@ export default function PipelinePage() {
     return null;
   }
 
-  if (!opps) return <Spinner />;
+  const header = (
+    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
+          <Kanban size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
+              Pipeline
+            </h1>
+            <HelpButton topic="/pipeline" />
+          </div>
+          <p className="label-mono">
+            {view.openCount} open deal{view.openCount === 1 ? "" : "s"} ·{" "}
+            {fmtCurrency(view.openTotal)} in play ·{" "}
+            {fmtCurrency(view.weightedTotal)} weighted
+          </p>
+        </div>
+      </div>
+      <Button onClick={() => setCreating(true)}>
+        <Plus size={16} strokeWidth={2} />
+        New Opportunity
+      </Button>
+    </div>
+  );
+
+  if (!opps) return (
+      <div>
+        {header}
+        <Spinner />
+      </div>
+    );
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
-            <Kanban size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
-                Pipeline
-              </h1>
-              <HelpButton topic="/pipeline" />
-            </div>
-            <p className="label-mono">
-              {view.openCount} open deal{view.openCount === 1 ? "" : "s"} ·{" "}
-              {fmtCurrency(view.openTotal)} in play ·{" "}
-              {fmtCurrency(view.weightedTotal)} weighted
-            </p>
-          </div>
-        </div>
-      </div>
+      {header}
 
       {error && (
         <div className="mb-4">
@@ -168,7 +183,15 @@ export default function PipelinePage() {
       )}
 
       {opps.length === 0 ? (
-        <EmptyState message="No opportunities yet. Create one from the Opportunities list." />
+        <EmptyState
+          message="No opportunities yet."
+          action={
+            <Button onClick={() => setCreating(true)}>
+              <Plus size={16} strokeWidth={2} />
+              New Opportunity
+            </Button>
+          }
+        />
       ) : (
         <KanbanBoard<Opportunity>
           items={opps}
@@ -219,6 +242,17 @@ export default function PipelinePage() {
           onOpen={(o) => navigate(`/opportunities/${o.id}`)}
           onError={setError}
           emptyLabel="Drop deals here"
+        />
+      )}
+      {creating && (
+        <RecordForm
+          object="opportunities"
+          record={null}
+          onClose={() => setCreating(false)}
+          onSaved={(id) => {
+            setCreating(false);
+            navigate(`/opportunities/${id}`);
+          }}
         />
       )}
     </div>

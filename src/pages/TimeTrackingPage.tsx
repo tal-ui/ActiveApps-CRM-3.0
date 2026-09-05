@@ -343,7 +343,7 @@ export default function TimeTrackingPage() {
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
         {stats.map((s) => (
           <div
             key={s.label}

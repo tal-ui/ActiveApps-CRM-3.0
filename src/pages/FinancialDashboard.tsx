@@ -119,7 +119,39 @@ export default function FinancialDashboard() {
     };
   }, [invoices, payments, hours]);
 
-  if (!view) return <Spinner />;
+  const header = (
+    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
+          <Banknote size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
+              Financial Dashboard
+            </h1>
+            <HelpButton topic="/financial" />
+          </div>
+          <p className="label-mono">
+            {!view
+              ? "loading"
+              : view.draftCount > 0 ? `${view.draftCount} draft invoice${view.draftCount === 1 ? "" : "s"} pending` : "all invoices issued"}
+          </p>
+        </div>
+      </div>
+      <Button onClick={() => setShowGenerator(true)}>
+        <Plus size={16} strokeWidth={2} />
+        Generate Invoice
+      </Button>
+    </div>
+  );
+
+  if (!view) return (
+      <div>
+        {header}
+        <Spinner />
+      </div>
+    );
 
   const maxMonth = Math.max(1, ...view.months.map((m) => Math.max(m.invoiced, m.collected)));
   const maxAccount = Math.max(1, ...view.topAccounts.map(([, v]) => v));
@@ -138,31 +170,10 @@ export default function FinancialDashboard() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
-            <Banknote size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
-                Financial Dashboard
-              </h1>
-              <HelpButton topic="/financial" />
-            </div>
-            <p className="label-mono">
-              {view.draftCount > 0 ? `${view.draftCount} draft invoice${view.draftCount === 1 ? "" : "s"} pending` : "all invoices issued"}
-            </p>
-          </div>
-        </div>
-        <Button onClick={() => setShowGenerator(true)}>
-          <Plus size={16} strokeWidth={2} />
-          Generate Invoice
-        </Button>
-      </div>
+      {header}
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
         {stats.map((s) => (
           <div
             key={s.label}

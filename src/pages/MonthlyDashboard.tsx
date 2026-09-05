@@ -80,6 +80,9 @@ export default function MonthlyDashboard() {
   const maps = useLookupMaps(["projects"]);
 
   useEffect(() => {
+    // Clear the previous month's figures first: the page shows a spinner for
+    // the new month rather than the old numbers under a new heading.
+    setEntries(null);
     const { start, end } = monthBounds(month);
     Promise.all([
       supabase
@@ -159,7 +162,32 @@ export default function MonthlyDashboard() {
     };
   }, [entries, tasks, month]);
 
-  if (!view) return <Spinner />;
+  const header = (
+    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
+          <CalendarRange size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
+              Monthly Operations
+            </h1>
+            <HelpButton topic="/monthly" />
+          </div>
+          <p className="label-mono">team output and budget health</p>
+        </div>
+      </div>
+      <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="w-44" />
+    </div>
+  );
+
+  if (!view) return (
+      <div>
+        {header}
+        <Spinner />
+      </div>
+    );
 
   const maxProject = Math.max(1, ...view.byProject.map(([, h]) => h));
   const maxUser = Math.max(1, ...view.byUser.map(([, h]) => h));
@@ -173,26 +201,10 @@ export default function MonthlyDashboard() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
-            <CalendarRange size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
-                Monthly Operations
-              </h1>
-              <HelpButton topic="/monthly" />
-            </div>
-            <p className="label-mono">team output and budget health</p>
-          </div>
-        </div>
-        <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="w-44" />
-      </div>
+      {header}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
         {stats.map((s) => (
           <div key={s.label} className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5">
             <p className="label-mono mb-2">{s.label}</p>

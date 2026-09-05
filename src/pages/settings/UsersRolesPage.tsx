@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Users } from "lucide-react";
+import { Check, Users } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import { insertAudit } from "../../lib/audit";
@@ -22,6 +22,7 @@ export default function UsersRolesPage() {
   const { profile } = useAuth();
   const [rows, setRows] = useState<ProfileRow[] | null>(null);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     supabase
@@ -47,6 +48,8 @@ export default function UsersRolesPage() {
     setRows((prev) =>
       prev ? prev.map((r) => (r.id === row.id ? { ...r, ...patch } : r)) : prev,
     );
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
     void insertAudit(profile, {
       action: patch.role !== undefined ? "role_change" : "active_toggle",
       entity_type: "profile",
@@ -66,7 +69,7 @@ export default function UsersRolesPage() {
         <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--mint-a08)] border border-[var(--mint-a20)] flex items-center justify-center">
           <Users size={20} strokeWidth={1.5} className="text-[var(--mint)]" />
         </div>
-        <div>
+        <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <h1 className="font-[var(--font-heading)] font-bold text-xl text-[var(--foreground)]">
               Users & Roles
@@ -77,6 +80,12 @@ export default function UsersRolesPage() {
             {rows ? `${rows.length} profile${rows.length === 1 ? "" : "s"}` : "loading"}
           </p>
         </div>
+        {saved && (
+          <span className="label-mono !text-[var(--mint)] flex items-center gap-1.5">
+            <Check size={12} strokeWidth={2} />
+            Saved
+          </span>
+        )}
       </div>
 
       {error && (

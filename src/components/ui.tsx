@@ -1,11 +1,12 @@
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
+  KeyboardEvent as ReactKeyboardEvent,
   ReactNode,
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { badgeTone } from "../lib/objects";
@@ -78,12 +79,31 @@ export function Select({
 export function FieldLabel({
   children,
   required,
+  htmlFor,
 }: {
   children: ReactNode;
   required?: boolean;
+  htmlFor?: string;
 }) {
+  const ref = useRef<HTMLLabelElement>(null);
+  const autoId = useId();
+  // Every form in the app is a FieldLabel followed by its control inside one
+  // wrapper, and no call site passes ids. Linking the label to the first
+  // control beside it is what lets a click on the label focus the field and
+  // a screen reader name it — done here once rather than at a hundred call
+  // sites. An explicit htmlFor wins.
+  useEffect(() => {
+    const label = ref.current;
+    if (htmlFor || !label) return;
+    const control = label.parentElement?.querySelector<HTMLElement>(
+      "input, select, textarea, button, [contenteditable]",
+    );
+    if (!control) return;
+    if (!control.id) control.id = autoId;
+    label.htmlFor = control.id;
+  });
   return (
-    <label className="label-mono block mb-1.5">
+    <label ref={ref} htmlFor={htmlFor} className="label-mono block mb-1.5">
       {children}
       {required && <span className="text-[var(--mint)] ml-1">*</span>}
     </label>
@@ -154,6 +174,17 @@ export function Badge({ value }: { value: string }) {
 // Stack of open modals so Escape only dismisses the top-most one
 const modalStack: symbol[] = [];
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+const CONTROL =
+  'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], button:not([disabled])';
+
+function focusables(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) => el.getClientRects().length > 0,
+  );
+}
+
 export function Modal({
   title,
   onClose,
@@ -169,6 +200,43 @@ export function Modal({
   if (idRef.current === null) idRef.current = Symbol("modal");
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  // Focus lives in the dialog while it is open: in on mount — the first
+  // control in the body, or the panel itself when there is none — back to
+  // whatever opened it on unmount, and Tab wraps at either end. A child that
+  // has already taken focus (ConfirmModal's autoFocus on Confirm) is left
+  // where it is.
+  useEffect(() => {
+    const panel = panelRef.current;
+    const opener =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (panel && !panel.contains(document.activeElement)) {
+      const body = panel.querySelector<HTMLElement>("[data-modal-body]") ?? panel;
+      (body.querySelector<HTMLElement>(CONTROL) ?? panel).focus();
+    }
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
+
+  const trapTab = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const panel = panelRef.current;
+    if (e.key !== "Tab" || !panel) return;
+    const items = focusables(panel);
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || active === panel)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   useEffect(() => {
     const id = idRef.current as symbol;
@@ -197,12 +265,21 @@ export function Modal({
       }}
     >
       <div
-        className={`bg-[var(--card)] border border-[var(--border)] rounded-[var(--radius-xl)] p-7 mx-4 sm:mx-auto my-[4vh] sm:my-[8vh] shadow-[0_0_60px_var(--mint-a05)] ${
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onKeyDown={trapTab}
+        className={`bg-[var(--card)] border border-[var(--border)] rounded-[var(--radius-xl)] p-7 mx-4 sm:mx-auto my-[4vh] sm:my-[8vh] shadow-[0_0_60px_var(--mint-a05)] focus:outline-none ${
           wide ? "max-w-3xl" : "max-w-xl"
         }`}
       >
         <div className="flex items-center justify-between mb-5">
-          <h2 className="font-[var(--font-heading)] font-bold text-lg text-[var(--foreground)]">
+          <h2
+            id={titleId}
+            className="font-[var(--font-heading)] font-bold text-lg text-[var(--foreground)]"
+          >
             {title}
           </h2>
           <button
@@ -213,7 +290,7 @@ export function Modal({
             <X size={16} strokeWidth={1.5} />
           </button>
         </div>
-        {children}
+        <div data-modal-body>{children}</div>
       </div>
     </div>,
     document.body,
@@ -249,6 +326,8 @@ export function ConfirmModal({
           variant={destructive ? "destructive" : "primary"}
           onClick={onConfirm}
           disabled={busy}
+          // Enter confirms: the question was asked, the answer is one key.
+          autoFocus
         >
           {busy ? "Working…" : confirmLabel}
         </Button>
@@ -267,7 +346,14 @@ export function Spinner() {
   );
 }
 
-export function EmptyState({ message }: { message: string }) {
+export function EmptyState({
+  message,
+  action,
+}: {
+  message: string;
+  /** What to do about it — a New button, usually — so the state is not a dead end. */
+  action?: ReactNode;
+}) {
   return (
     <div className="text-center py-12">
       <div className="flex items-center justify-center gap-4 mb-4">
@@ -276,6 +362,7 @@ export function EmptyState({ message }: { message: string }) {
         <div className="h-px w-16 bg-gradient-to-l from-transparent to-[var(--mint-a20)]" />
       </div>
       <p className="text-[var(--text-dim)] text-sm">{message}</p>
+      {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
   );
 }

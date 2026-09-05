@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Mail, Paperclip, Upload } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { describeFunctionError } from "../lib/functionError";
-import { fmtCurrency, fmtHours } from "../lib/format";
+import { fmtBytes, fmtCurrency, fmtDate, fmtHours } from "../lib/format";
 import { useWorkspaceSettings } from "../lib/workspaceSettings";
 import {
   buildTemplateVars,
@@ -29,12 +29,6 @@ interface AttachmentInfo {
   name: string;
   bytes: number;
   source: string;
-}
-
-function fmtBytes(n: number): string {
-  return n > 1024 * 1024
-    ? `${(n / 1024 / 1024).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(n / 1024))} KB`;
 }
 
 function Warning({ children }: { children: React.ReactNode }) {
@@ -478,7 +472,7 @@ export default function SummaryEmailModal({
                 {previousSend && (
                   <Warning>
                     Already emailed on{" "}
-                    {new Date(previousSend.sent_at).toLocaleDateString()} to{" "}
+                    {fmtDate(new Date(previousSend.sent_at).getTime())} to{" "}
                     {previousSend.to_addresses.join(", ")}.
                   </Warning>
                 )}
@@ -518,7 +512,7 @@ export default function SummaryEmailModal({
           <p>
             {ctx?.account.name} was already emailed this month's invoice on{" "}
             {previousSend
-              ? new Date(previousSend.sent_at).toLocaleDateString()
+              ? fmtDate(new Date(previousSend.sent_at).getTime())
               : ""}
             .
           </p>

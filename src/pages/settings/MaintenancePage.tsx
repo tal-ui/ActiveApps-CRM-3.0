@@ -283,7 +283,7 @@ export default function MaintenancePage() {
                       {projName(t.project_id)}
                     </Link>
                     <span className="font-[var(--font-mono)] text-xs text-[var(--danger)]">
-                      {((Date.now() - t.start_time) / 3600000).toFixed(1)}h elapsed
+                      {fmtHours((Date.now() - t.start_time) / 3600000)} elapsed
                     </span>
                     <span className="text-xs text-[var(--text-faint)] truncate">
                       {t.description ?? ""}
@@ -594,7 +594,7 @@ export default function MaintenancePage() {
           <ul className="space-y-1">
             {stuck.map((t) => (
               <li key={t.id} className="font-[var(--font-mono)] text-xs">
-                {projName(t.project_id)} — {((Date.now() - t.start_time) / 3600000).toFixed(1)}h
+                {projName(t.project_id)} — {fmtHours((Date.now() - t.start_time) / 3600000)}
               </li>
             ))}
           </ul>

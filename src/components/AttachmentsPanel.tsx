@@ -3,7 +3,7 @@ import { Download, FileText, Paperclip, Trash2, Upload } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { insertAudit } from "../lib/audit";
-import { fmtDateTime } from "../lib/format";
+import { fmtBytes, fmtDateTime } from "../lib/format";
 import { Button, ConfirmModal, EmptyState, ErrorNote } from "./ui";
 
 interface AttachmentRow {
@@ -14,12 +14,6 @@ interface AttachmentRow {
   size_bytes: number | null;
   uploaded_by_email: string | null;
   created_at: number;
-}
-
-function fmtSize(bytes: number | null | undefined): string {
-  if (!bytes) return "—";
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -225,7 +219,7 @@ export default function AttachmentsPanel({
               >
                 {row.file_name}
               </button>
-              <span className="label-mono shrink-0">{fmtSize(row.size_bytes)}</span>
+              <span className="label-mono shrink-0">{fmtBytes(row.size_bytes)}</span>
               <span className="text-xs text-[var(--text-faint)] truncate">
                 {fmtDateTime(row.created_at)}
                 {row.uploaded_by_email ? ` · ${row.uploaded_by_email}` : ""}

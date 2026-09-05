@@ -191,9 +191,10 @@ export default function RelatedList({
           </h3>
           <span className="label-mono">({rows.length})</span>
         </div>
-        {/* Junction-backed lists are derived from other data — there is no
-            meaningful record to create from here. */}
-        {!def.through && (
+        {/* Junction-backed lists are derived from other data, and a child
+            whose every field is read-only (the email log) is written by the
+            system — neither has a meaningful record to create from here. */}
+        {!def.through && childDef.fields.some((f) => !f.hidden && !f.readOnly) && (
           <Button variant="ghost" onClick={() => setShowForm(true)} className="!px-3 !py-1.5">
             <Plus size={14} strokeWidth={2} />
             Add

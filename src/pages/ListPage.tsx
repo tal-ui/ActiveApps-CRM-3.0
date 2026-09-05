@@ -124,9 +124,22 @@ export default function ListPage() {
         ),
       );
     }
+    // Lookups sort by the label the user can see — the stored value is an
+    // opaque id, and sorting by it puts rows in an order nobody can read.
+    const field = def?.fields.find((f) => f.name === sortField);
+    const key = (row: Record<string, unknown>): string | number | null => {
+      const raw = row[sortField];
+      if (field?.type === "lookup" && field.lookup) {
+        const label = lookupMaps[field.lookup]?.[String(raw ?? "")] ?? "";
+        return label ? label.toLowerCase() : null;
+      }
+      if (raw == null) return null;
+      return typeof raw === "number" ? raw : String(raw).toLowerCase();
+    };
     out = [...out].sort((a, b) => {
-      const av = a[sortField];
-      const bv = b[sortField];
+      const av = key(a);
+      const bv = key(b);
+      // Blanks last in both directions — they are absence, not a low value.
       if (av == null && bv == null) return 0;
       if (av == null) return 1;
       if (bv == null) return -1;
@@ -137,7 +150,7 @@ export default function ListPage() {
       return sortAsc ? cmp : -cmp;
     });
     return out;
-  }, [rows, search, filters, sortField, sortAsc, def]);
+  }, [rows, search, filters, sortField, sortAsc, def, lookupMaps]);
 
   if (!def) {
     return <EmptyState message={`Unknown object: ${object}`} />;
