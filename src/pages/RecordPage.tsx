@@ -34,6 +34,7 @@ import ActivityTimeline from "../components/ActivityTimeline";
 import LeadConvertModal from "../components/LeadConvertModal";
 import OpportunityConvertModal from "../components/OpportunityConvertModal";
 import AccountInsights from "../components/AccountInsights";
+import RoomWidget from "../components/RoomWidget";
 import ProjectBudget from "../components/ProjectBudget";
 import InvoiceActions from "../components/InvoiceActions";
 import InvoicePayments from "../components/InvoicePayments";
@@ -551,6 +552,20 @@ export default function RecordPage() {
 
       {/* Object-specific insight widgets (Sprint 5) */}
       {object === "accounts" && <AccountInsights accountId={id} />}
+      {/* The client's deal room in ActiveApps Rooms (spec §4.11) */}
+      {object === "accounts" && (
+        <div className="mb-6">
+          <RoomWidget accountId={id} />
+        </div>
+      )}
+      {object === "opportunities" && (
+        <div className="mb-6">
+          <RoomWidget
+            opportunityId={id}
+            accountId={String(record.account_id ?? "") || null}
+          />
+        </div>
+      )}
       {object === "projects" && <ProjectBudget project={record} />}
       {object === "invoices" && (
         <div className="mb-6">

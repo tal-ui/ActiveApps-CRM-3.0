@@ -490,6 +490,12 @@ export const HELP: Record<string, HelpTopic> = {
 
       **Short name** is the Latin name used on the client-facing PDF when the
       account's own name is in Hebrew, which the PDF fonts cannot render.
+
+      ## Room
+      The Room card is the client's deal room in ActiveApps Rooms — phase,
+      engagement, SOW approvals, open questions, and when the client last
+      looked. **Open room** goes to the room; **Create room** opens the Rooms
+      admin with this account preselected.
     `,
   },
 
@@ -514,6 +520,12 @@ export const HELP: Record<string, HelpTopic> = {
       the [pipeline](/pipeline). A won opportunity can become a
       [project](/projects) or a [quote](/quotes), carrying its account and
       values across.
+
+      ## Room
+      The Room card shows the deal room this opportunity's engagement lives
+      in — phase, engagement, SOW approvals and open questions — with a link
+      to open it. Without an engagement of its own it shows the account's
+      room.
     `,
   },
 
