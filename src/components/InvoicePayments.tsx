@@ -50,10 +50,13 @@ const methodLabel = (v: string) =>
  */
 export default function InvoicePayments({
   invoice,
+  refreshKey,
   onChanged,
   openSignal = 0,
 }: {
   invoice: Record<string, unknown>;
+  /** Changes when the page reloads: a payment may have been added elsewhere. */
+  refreshKey: number;
   onChanged: () => void;
   /** Bumped by the parent to pop the Record Payment modal open. */
   openSignal?: number;
@@ -88,7 +91,7 @@ export default function InvoicePayments({
 
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, refreshKey]);
 
   const openForm = useCallback(() => {
     setError("");

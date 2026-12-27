@@ -134,13 +134,15 @@ export const HELP: Record<string, HelpTopic> = {
 
       ## How hours become money
       Each entry belongs to a **monthly summary** — one per account per month.
-      Totals roll up automatically in the database, so a summary can never
-      disagree with the entries beneath it. From the summary you generate a
-      single invoice covering every project that month.
+      Totals roll up automatically in the database. From the summary you bill
+      one invoice covering every project that month.
 
-      Entries filed under a month they fall outside of are kept as filed: the
-      summary is what was billed, and the calendar month is only what the
-      billing period line says.
+      **Generate Monthly Summary** takes the listed hours that are on no month
+      yet. If some already sit on another open month it asks before moving
+      them. Once a month is invoiced or paid, nothing moves into or out of it.
+
+      The month can be left empty when logging time. Open the month's page to
+      see hours that were left out.
 
       ## Export PDF
       Produces the client-facing hours breakdown — billable items only. The
@@ -609,6 +611,16 @@ export const HELP: Record<string, HelpTopic> = {
       **The billing unit: one account, one month.** Time entries across every
       project attach to it, and its totals roll up from them in the database.
 
+      ## To Bill
+      Billable hours, rate, discount, VAT and total for the month. Tap a figure
+      to copy it. Hours marked not billable are counted as worked but never as
+      money.
+
+      If hours dated in this month sit on no month, the card says so. On an open
+      month, **Add them** puts them on. Once the month is invoiced or paid its
+      hours and totals are fixed, and **Bill next month** moves late hours to
+      the next open month instead.
+
       ## What you do here
       **Generate Invoice** creates one draft invoice for the month's billable
       hours across all projects, marks those entries billed, and moves the
@@ -646,9 +658,9 @@ export const HELP: Record<string, HelpTopic> = {
       entry with none is invisible to billing roll-ups, which is one of the
       checks [Maintenance](/settings/maintenance) looks for.
 
-      Editing hours that are already on an invoice moves this summary's totals
-      but not the invoice's, so the two can disagree. The app asks before
-      letting that happen.
+      Editing hours that are already on an invoice changes neither the invoice
+      nor the totals of an invoiced month, only the hours breakdown. The app
+      asks before letting that happen.
     `,
   },
 };

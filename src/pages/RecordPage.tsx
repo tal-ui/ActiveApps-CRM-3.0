@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, FileCheck2, FolderKanban, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -12,6 +12,7 @@ import { invalidateLookup, useLookupMaps } from "../lib/lookups";
 import { useObjectFilter } from "../lib/visibility";
 import { forgetRecent, recordRecent } from "../lib/recent";
 import { timeAgo } from "../lib/format";
+import { isClosedMonth } from "../lib/monthlySummary";
 import {
   fetchValueRows,
   useCustomFields,
@@ -41,6 +42,7 @@ import InvoicePayments from "../components/InvoicePayments";
 import QuoteActions from "../components/QuoteActions";
 import RetainerActions from "../components/RetainerActions";
 import MonthlySummaryActions from "../components/MonthlySummaryActions";
+import MonthCard from "../components/MonthCard";
 import QuoteCreateModal from "../components/QuoteCreateModal";
 import AttachmentsPanel from "../components/AttachmentsPanel";
 import AiInsightPanel from "../components/AiInsightPanel";
@@ -127,19 +129,31 @@ export default function RecordPage() {
   );
   const lookupMaps = useLookupMaps(lookupObjects);
 
-  // Record
+  // Record. The spinner replaces the whole page, which unmounts everything on
+  // it, so it is only for a record not on screen yet. A reload after a save
+  // runs in the background: an open window stays open, and if the read fails
+  // the record already shown stays too.
+  const shownKey = useRef("");
   useEffect(() => {
     if (!def) return;
-    setLoading(true);
+    const key = `${object}/${id}`;
+    const first = shownKey.current !== key;
+    if (first) setLoading(true);
+    let cancelled = false;
     supabase
       .from(object)
       .select("*")
       .eq("id", id)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (cancelled || (error && !first)) return;
+        shownKey.current = key;
         setRecord(data as Record<string, unknown> | null);
         setLoading(false);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [object, id, def, reload]);
 
   // Recently viewed, for the command palette's empty state.
@@ -381,6 +395,8 @@ export default function RecordPage() {
       key={rl.object + rl.foreignKey}
       def={rl}
       parentId={id}
+      refreshKey={reload}
+      closedMonth={object === "monthly_summaries" && isClosedMonth(record.status)}
       onChanged={() => setReload((r) => r + 1)}
     />
   );
@@ -500,6 +516,7 @@ export default function RecordPage() {
             {object === "monthly_summaries" && (
               <MonthlySummaryActions
                 summary={record}
+                refreshKey={reload}
                 onChanged={() => setReload((r) => r + 1)}
               />
             )}
@@ -551,7 +568,7 @@ export default function RecordPage() {
       </div>
 
       {/* Object-specific insight widgets (Sprint 5) */}
-      {object === "accounts" && <AccountInsights accountId={id} />}
+      {object === "accounts" && <AccountInsights accountId={id} refreshKey={reload} />}
       {/* The client's deal room in ActiveApps Rooms (spec §4.11) */}
       {object === "accounts" && (
         <div className="mb-6">
@@ -567,10 +584,18 @@ export default function RecordPage() {
         </div>
       )}
       {object === "projects" && <ProjectBudget project={record} />}
+      {object === "monthly_summaries" && (
+        <MonthCard
+          summary={record}
+          refreshKey={reload}
+          onChanged={() => setReload((r) => r + 1)}
+        />
+      )}
       {object === "invoices" && (
         <div className="mb-6">
           <InvoicePayments
             invoice={record}
+            refreshKey={reload}
             onChanged={() => setReload((r) => r + 1)}
             openSignal={paymentSignal}
           />

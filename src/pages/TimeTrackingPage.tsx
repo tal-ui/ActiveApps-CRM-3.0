@@ -5,10 +5,23 @@ import { supabase } from "../lib/supabase";
 import { OBJECTS } from "../lib/objects";
 import { invalidateLookup, useLookupMaps, useLookupOptions } from "../lib/lookups";
 import { useAuth } from "../lib/auth";
-import { ensureMonthlySummary, linkEntriesToSummary } from "../lib/monthlySummary";
+import {
+  ensureMonthlySummary,
+  isClosedMonth,
+  linkEntriesToSummary,
+  monthLabel,
+} from "../lib/monthlySummary";
 import { insertAudit } from "../lib/audit";
-import { fmtCurrency, fmtHours } from "../lib/format";
-import { Button, EmptyState, ErrorNote, Input, Select, Spinner } from "../components/ui";
+import { fmtCurrency, fmtHours, fmtHoursExact } from "../lib/format";
+import {
+  Button,
+  EmptyState,
+  ErrorNote,
+  Input,
+  Modal,
+  Select,
+  Spinner,
+} from "../components/ui";
 import DataTable from "../components/DataTable";
 import RecordForm from "../components/RecordForm";
 import HelpButton from "../components/HelpButton";
@@ -23,7 +36,19 @@ interface Entry {
   hourly_rate: number | null;
   description: string | null;
   is_running: boolean;
+  monthly_summary_id: string | null;
   [key: string]: unknown;
+}
+
+/** A month some of the listed entries already sit on. */
+interface EntryMonth {
+  id: string;
+  name: string;
+  status: string | null;
+  account_id: string;
+  year: string | null;
+  month: string | null;
+  is_deleted: boolean | null;
 }
 
 function currentMonthInput(): string {
@@ -56,6 +81,10 @@ export default function TimeTrackingPage() {
   const [exporting, setExporting] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
+  // Entries already filed on another open month, waiting for a yes or no.
+  const [elsewhere, setElsewhere] = useState<{ month: EntryMonth; entries: Entry[] }[]>(
+    [],
+  );
   const [monthReady, setMonthReady] = useState(false);
 
   const accounts = useLookupOptions("accounts");
@@ -101,6 +130,7 @@ export default function TimeTrackingPage() {
     supabase
       .from("time_entries")
       .select("date")
+      .eq("is_deleted", false)
       .order("date", { ascending: false })
       .limit(1)
       .then(({ data }) => {
@@ -115,11 +145,15 @@ export default function TimeTrackingPage() {
 
   useEffect(() => {
     if (!monthReady) return;
+    // Generate files whatever is listed, so a slow answer for the previous
+    // account must never land under the one selected now.
+    let cancelled = false;
     setLoading(true);
     const { start, end } = monthBounds(month);
     let query = supabase
       .from("time_entries")
       .select("*")
+      .eq("is_deleted", false)
       .gte("date", start)
       .lt("date", end)
       .order("date", { ascending: false })
@@ -128,10 +162,15 @@ export default function TimeTrackingPage() {
       // no matching projects -> force empty result
       query = query.in("project_id", accountProjectIds.length ? accountProjectIds : ["__none__"]);
     }
-    query.then(({ data }) => {
+    query.then(({ data, error: loadError }) => {
+      if (cancelled) return;
+      setError(loadError ? `Could not load the time entries: ${loadError.message}` : "");
       setRows((data ?? []) as Entry[]);
       setLoading(false);
     });
+    return () => {
+      cancelled = true;
+    };
   }, [month, accountId, accountProjectIds, reload, monthReady]);
 
   const filtered = useMemo(() => {
@@ -196,14 +235,55 @@ export default function TimeTrackingPage() {
   }
 
   // Generate the report as a Monthly Summary: create (or reuse) the summary for
-  // this account + month and link the report's time entries to it. The DB
+  // this account + month and link the listed time entries to it. The DB
   // roll-up triggers then compute its total hours / sub-total / total amount.
-  async function generateSummary() {
-    if (!accountId || reportEntries.length === 0) return;
+  //
+  // It takes the entries that are on no month, or on a deleted one. Entries on
+  // another open month were put there by someone, so they move only after a
+  // yes; entries on a closed month are already billed and never move.
+  async function generateSummary(moveElsewhere?: boolean) {
+    if (!accountId || loading || reportEntries.length === 0) return;
     setError("");
     setGenerating(true);
     const [yStr, mStr] = month.split("-"); // YYYY, MM
     const me = profile?.id ?? "system";
+    const fail = (message: string) => {
+      setError(message);
+      setGenerating(false);
+      setElsewhere([]);
+    };
+
+    const monthIds = Array.from(
+      new Set(reportEntries.map((r) => r.monthly_summary_id).filter(Boolean)),
+    ) as string[];
+    let months: EntryMonth[] = [];
+    if (monthIds.length > 0) {
+      const { data, error: monthsError } = await supabase
+        .from("monthly_summaries")
+        .select("id, name, status, account_id, year, month, is_deleted")
+        .in("id", monthIds);
+      if (monthsError) return fail(monthsError.message);
+      months = (data ?? []) as EntryMonth[];
+    }
+    const monthOf = new Map(
+      months.filter((m) => !m.is_deleted).map((m) => [m.id, m] as const),
+    );
+    const isTarget = (m: EntryMonth) =>
+      m.account_id === accountId && m.year === yStr && m.month === mStr;
+
+    const free = reportEntries.filter((r) => !monthOf.has(r.monthly_summary_id ?? ""));
+    const onOtherOpen = months
+      .filter((m) => !m.is_deleted && !isTarget(m) && !isClosedMonth(m.status))
+      .map((m) => ({
+        month: m,
+        entries: reportEntries.filter((r) => r.monthly_summary_id === m.id),
+      }));
+    if (onOtherOpen.length > 0 && moveElsewhere === undefined) {
+      setElsewhere(onOtherOpen);
+      setGenerating(false);
+      return;
+    }
+    setElsewhere([]);
 
     const res = await ensureMonthlySummary({
       accountId,
@@ -212,26 +292,26 @@ export default function TimeTrackingPage() {
       month: mStr,
       ownerId: me,
     });
-    if (!res.id) {
-      setError(res.error ?? "Could not create the monthly summary.");
-      setGenerating(false);
-      return;
+    if (!res.id) return fail(res.error ?? "Could not create the monthly summary.");
+
+    // A closed month takes no more hours. Its page counts the late ones and
+    // offers to bill them next month, so go there rather than fail here.
+    if (!isClosedMonth(res.status)) {
+      const toLink = [
+        ...free,
+        ...(moveElsewhere ? onOtherOpen.flatMap((g) => g.entries) : []),
+      ].map((r) => r.id);
+      const linkErr = await linkEntriesToSummary(res.id, toLink);
+      if (linkErr) return fail(linkErr);
+      if (toLink.length > 0) {
+        void insertAudit(profile, {
+          action: "link_summary",
+          entity_type: "monthly_summary",
+          entity_id: res.id,
+          summary: `Generated monthly summary for ${accountName} (${month}) linking ${toLink.length} time entries`,
+        });
+      }
     }
-    const linkErr = await linkEntriesToSummary(
-      res.id,
-      reportEntries.map((r) => r.id),
-    );
-    if (linkErr) {
-      setError(linkErr);
-      setGenerating(false);
-      return;
-    }
-    void insertAudit(profile, {
-      action: "link_summary",
-      entity_type: "monthly_summary",
-      entity_id: res.id,
-      summary: `Generated monthly summary for ${accountName} (${month}) linking ${reportEntries.length} time entries`,
-    });
     invalidateLookup("monthly_summaries");
     setGenerating(false);
     navigate(`/monthly_summaries/${res.id}`);
@@ -278,8 +358,8 @@ export default function TimeTrackingPage() {
             Log Time
           </Button>
           <Button
-            onClick={generateSummary}
-            disabled={generating || !accountId || reportEntries.length === 0}
+            onClick={() => void generateSummary()}
+            disabled={generating || loading || !accountId || reportEntries.length === 0}
             title={
               !accountId
                 ? "Select an account to generate a Monthly Summary"
@@ -399,6 +479,38 @@ export default function TimeTrackingPage() {
           lookupMaps={lookupMaps}
           onRowClick={(row) => navigate(`/time_entries/${row.id}`)}
         />
+      )}
+
+      {elsewhere.length > 0 && (
+        <Modal title="Some hours are on another month" onClose={() => setElsewhere([])}>
+          <div className="text-sm text-[var(--text-mid)] space-y-3">
+            {elsewhere.map(({ month: m, entries }) => (
+              <p key={m.id}>
+                <span className="text-[var(--foreground)]">
+                  {fmtHoursExact(
+                    entries.reduce((sum, e) => sum + Number(e.duration ?? 0), 0),
+                  )}
+                </span>{" "}
+                dated {monthLabel(...(month.split("-") as [string, string]))}{" "}
+                {entries.length === 1 ? "is" : "are"} on{" "}
+                <span className="text-[var(--foreground)]">{m.name}</span>.
+              </p>
+            ))}
+            <p>Move them here, or leave them to be billed where they are?</p>
+          </div>
+          <div className="flex flex-wrap justify-end gap-3 mt-6">
+            <Button
+              variant="subtle"
+              disabled={generating}
+              onClick={() => void generateSummary(false)}
+            >
+              Leave them
+            </Button>
+            <Button disabled={generating} onClick={() => void generateSummary(true)}>
+              Move them here
+            </Button>
+          </div>
+        </Modal>
       )}
 
       {showForm && (

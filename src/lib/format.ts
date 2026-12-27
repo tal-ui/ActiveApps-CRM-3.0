@@ -40,6 +40,29 @@ export function fmtCurrency(
 }
 
 /**
+ * Currency to the agora. For figures that are compared with, or typed into, a
+ * tax document, where fmtCurrency's whole shekels would hide a difference.
+ */
+export function fmtMoney(
+  n: number | string | null | undefined,
+  currency = DEFAULT_CURRENCY,
+): string {
+  if (n === null || n === undefined || n === "") return "—";
+  const num = typeof n === "string" ? parseFloat(n) : n;
+  if (isNaN(num)) return "—";
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: currency || DEFAULT_CURRENCY,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(num);
+  } catch {
+    return `${num.toFixed(2)} ${currency}`;
+  }
+}
+
+/**
  * ASCII-safe currency string for PDF output. jsPDF's built-in fonts don't
  * include some currency glyphs (notably ₪ for ILS), so we render the ISO code
  * instead, e.g. "ILS 1,234.00" / "USD 1,234.00".
@@ -74,6 +97,12 @@ export function fmtHours(n: number | string | null | undefined): string {
   const num = typeof n === "string" ? parseFloat(n) : n;
   if (isNaN(num)) return "—";
   return `${num.toFixed(1)}h`;
+}
+
+/** Hours as they were logged: "8 h", "2.25 h". fmtHours rounds to one decimal. */
+export function fmtHoursExact(n: number | string | null | undefined): string {
+  const num = Number(n ?? 0);
+  return isNaN(num) ? "—" : `${+num.toFixed(2)} h`;
 }
 
 /** File sizes in attachment lists: "12 KB", "1.4 MB". */

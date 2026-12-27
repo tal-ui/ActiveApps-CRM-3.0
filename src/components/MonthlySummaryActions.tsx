@@ -90,9 +90,11 @@ async function fileExport(
  */
 export default function MonthlySummaryActions({
   summary,
+  refreshKey,
   onChanged,
 }: {
   summary: Record<string, unknown>;
+  refreshKey: number;
   onChanged: () => void;
 }) {
   const navigate = useNavigate();
@@ -130,7 +132,7 @@ export default function MonthlySummaryActions({
           } | null,
         );
       });
-  }, [summaryId, status]);
+  }, [summaryId, status, refreshKey]);
 
   async function generate() {
     setBusy(true);

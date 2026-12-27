@@ -358,7 +358,9 @@ export const OBJECTS: Record<string, ObjectDef> = {
     ownerFields: ["user_id"],
     fields: [
       { name: "task_id", label: "Task", type: "lookup", lookup: "tasks", required: true, section: "Work", showInList: true },
-      { name: "monthly_summary_id", label: "Monthly Summary", type: "lookup", lookup: "monthly_summaries", required: true, section: "Work", showInList: true },
+      // Optional: hours can be logged before their month exists, or after it
+      // was billed. The month page finds the ones left without a month.
+      { name: "monthly_summary_id", label: "Monthly Summary", type: "lookup", lookup: "monthly_summaries", section: "Work", showInList: true },
       { name: "project_id", label: "Project", type: "lookup", lookup: "projects", required: true, section: "Work", showInList: true },
       { name: "date", label: "Date", type: "date", required: true, section: "Work", showInList: true },
       { name: "duration", label: "Hours", type: "number", required: true, section: "Work", showInList: true },

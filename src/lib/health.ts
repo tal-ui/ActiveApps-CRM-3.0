@@ -6,7 +6,9 @@ import type { Profile } from "./auth";
 import { insertAudit } from "./audit";
 import { OBJECTS, SOFT_DELETE_OBJECTS, recordTitle } from "./objects";
 import {
+  deletedMonthIds,
   ensureMonthlySummary,
+  isClosedMonth,
   linkEntriesToSummary,
   monthLabel,
 } from "./monthlySummary";
@@ -25,6 +27,8 @@ export interface SummaryGroup {
   label: string; // "June 2026"
   entryIds: string[];
   hours: number;
+  /** Set when that month is already invoiced or paid, so it takes no hours. */
+  closedMonthId: string | null;
 }
 
 export interface UnlinkedEntriesResult {
@@ -34,18 +38,46 @@ export interface UnlinkedEntriesResult {
 }
 
 export async function fetchUnlinkedEntryGroups(): Promise<UnlinkedEntriesResult> {
-  const [{ data: entries }, { data: projects }, { data: accounts }] =
-    await Promise.all([
-      supabase
-        .from("time_entries")
-        .select("id, project_id, date, duration")
-        .is("monthly_summary_id", null)
-        .eq("is_running", false)
-        .eq("is_deleted", false)
-        .limit(2000),
-      supabase.from("projects").select("id, account_id"),
-      supabase.from("accounts").select("id, name"),
-    ]);
+  const finished = () =>
+    supabase
+      .from("time_entries")
+      .select("id, project_id, date, duration")
+      .eq("is_running", false)
+      .eq("is_deleted", false)
+      .limit(2000);
+  // An entry on a deleted month is on no month: nothing will ever bill it.
+  const { ids: goneIds } = await deletedMonthIds();
+  const [
+    { data: entries },
+    { data: stranded },
+    { data: projects },
+    { data: accounts },
+    { data: closedMonths },
+  ] = await Promise.all([
+    finished().is("monthly_summary_id", null),
+    goneIds.length > 0
+      ? finished().in("monthly_summary_id", goneIds)
+      : Promise.resolve({ data: [] }),
+    supabase.from("projects").select("id, account_id"),
+    supabase.from("accounts").select("id, name"),
+    supabase
+      .from("monthly_summaries")
+      .select("id, account_id, year, month")
+      .eq("is_deleted", false)
+      .in("status", ["invoiced", "paid"])
+      .limit(1000),
+  ]);
+
+  const closedMonth = new Map<string, string>(
+    (
+      (closedMonths ?? []) as {
+        id: string;
+        account_id: string;
+        year: string;
+        month: string;
+      }[]
+    ).map((m) => [`${m.account_id}|${m.year}|${m.month}`, m.id] as const),
+  );
 
   const projectAccount: Record<string, string> = {};
   for (const p of (projects ?? []) as { id: string; account_id: string | null }[]) {
@@ -58,7 +90,7 @@ export async function fetchUnlinkedEntryGroups(): Promise<UnlinkedEntriesResult>
 
   const groups = new Map<string, SummaryGroup>();
   const unfixable: UnlinkedEntriesResult["unfixable"] = [];
-  const rows = (entries ?? []) as {
+  const rows = [...(entries ?? []), ...(stranded ?? [])] as {
     id: string;
     project_id: string;
     date: number;
@@ -86,6 +118,7 @@ export async function fetchUnlinkedEntryGroups(): Promise<UnlinkedEntriesResult>
         label: monthLabel(year, month),
         entryIds: [],
         hours: 0,
+        closedMonthId: closedMonth.get(key) ?? null,
       };
       groups.set(key, g);
     }
@@ -99,7 +132,11 @@ export async function fetchUnlinkedEntryGroups(): Promise<UnlinkedEntriesResult>
   return { total: rows.length, groups: sorted, unfixable };
 }
 
-/** Create-or-reuse the summary for one group and link its entries. */
+/**
+ * Create-or-reuse the summary for one group and link its entries. A month that
+ * is already invoiced or paid is refused: hours added to it would never be
+ * billed. Its own page offers to bill them next month.
+ */
 export async function fixSummaryGroup(
   group: SummaryGroup,
   profile: Profile | null,
@@ -112,6 +149,9 @@ export async function fixSummaryGroup(
     ownerId: profile?.id ?? "system",
   });
   if (!res.id) return res.error ?? "Could not create the monthly summary.";
+  if (isClosedMonth(res.status)) {
+    return `${group.accountName} — ${group.label} is already ${res.status}. Open that month to bill these hours next month.`;
+  }
   const linkErr = await linkEntriesToSummary(res.id, group.entryIds);
   if (linkErr) return linkErr;
   void insertAudit(profile, {

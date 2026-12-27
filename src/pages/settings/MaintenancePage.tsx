@@ -117,6 +117,7 @@ export default function MaintenancePage() {
   const [trashRows, setTrashRows] = useState<DeletedRecord[] | null>(null);
 
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState<string | null>(null); // id of the running fix
   const [confirm, setConfirm] = useState<
     | { kind: "fix-all-summaries" }
@@ -173,6 +174,7 @@ export default function MaintenancePage() {
 
   async function runFix(id: string, fn: () => Promise<string | null>, after?: () => void) {
     setError("");
+    setNote("");
     setBusy(id);
     const err = await fn();
     setBusy(null);
@@ -185,12 +187,24 @@ export default function MaintenancePage() {
     loadAll();
   }
 
+  // Months already invoiced or paid take no more hours, so they are skipped
+  // and reported rather than failing the rest.
+  const fixable = (unlinked?.groups ?? []).filter((g) => !g.closedMonthId);
+  const skipped = (unlinked?.groups ?? []).filter((g) => g.closedMonthId);
+
   async function fixAllGroups(): Promise<string | null> {
-    for (const g of unlinked?.groups ?? []) {
+    for (const g of fixable) {
       const err = await fixSummaryGroup(g, profile);
       if (err) return err;
     }
     invalidateLookup("monthly_summaries");
+    if (skipped.length > 0) {
+      setNote(
+        `Skipped, already invoiced or paid: ${skipped
+          .map((g) => `${g.accountName} — ${g.label}`)
+          .join(", ")}. Open the month to bill its late hours next month.`,
+      );
+    }
     return null;
   }
 
@@ -226,6 +240,7 @@ export default function MaintenancePage() {
           <ErrorNote message={error} />
         </div>
       )}
+      {note && <p className="mb-6 text-sm text-[var(--text-mid)]">{note}</p>}
 
       {loading ? (
         <Spinner />
@@ -298,11 +313,11 @@ export default function MaintenancePage() {
               title="Time Entries Without a Monthly Summary"
               severity="warning"
               count={unlinked!.total}
-              description="Completed entries not linked to any Monthly Summary — their hours are invisible to billing roll-ups. Fixing creates (or reuses) the summary for each account + month and links the entries; totals recompute automatically."
+              description="Completed entries not linked to any Monthly Summary — their hours are invisible to billing roll-ups. Fixing creates (or reuses) the summary for each account + month and links the entries; totals recompute automatically. Months already invoiced or paid are skipped."
               action={
                 <Button
                   onClick={() => setConfirm({ kind: "fix-all-summaries" })}
-                  disabled={!!busy || unlinked!.groups.length === 0}
+                  disabled={!!busy || fixable.length === 0}
                 >
                   Fix All Groups
                 </Button>
@@ -334,14 +349,23 @@ export default function MaintenancePage() {
                           {fmtHours(g.hours)}
                         </td>
                         <td className="py-2">
-                          <Button
-                            variant="ghost"
-                            className="!px-3 !py-1"
-                            disabled={!!busy}
-                            onClick={() => setConfirm({ kind: "fix-group", group: g })}
-                          >
-                            Generate & Link
-                          </Button>
+                          {g.closedMonthId ? (
+                            <Link
+                              to={`/monthly_summaries/${g.closedMonthId}`}
+                              className="text-[var(--mint)] hover:underline"
+                            >
+                              Month closed, open it
+                            </Link>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              className="!px-3 !py-1"
+                              disabled={!!busy}
+                              onClick={() => setConfirm({ kind: "fix-group", group: g })}
+                            >
+                              Generate & Link
+                            </Button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -531,7 +555,7 @@ export default function MaintenancePage() {
       {confirm?.kind === "fix-all-summaries" && unlinked && (
         <ConfirmModal
           title="Generate & Link Monthly Summaries"
-          confirmLabel={`Fix ${unlinked.groups.length} group${unlinked.groups.length === 1 ? "" : "s"}`}
+          confirmLabel={`Fix ${fixable.length} group${fixable.length === 1 ? "" : "s"}`}
           busy={busy === "fix-all"}
           onClose={() => setConfirm(null)}
           onConfirm={() => runFix("fix-all", fixAllGroups)}
@@ -539,12 +563,12 @@ export default function MaintenancePage() {
           <p>
             This will create or reuse{" "}
             <span className="text-[var(--foreground)]">
-              {unlinked.groups.length} monthly summar
-              {unlinked.groups.length === 1 ? "y" : "ies"}
+              {fixable.length} monthly summar
+              {fixable.length === 1 ? "y" : "ies"}
             </span>{" "}
             and link{" "}
             <span className="text-[var(--foreground)]">
-              {unlinked.groups.reduce((s, g) => s + g.entryIds.length, 0)} time entries
+              {fixable.reduce((s, g) => s + g.entryIds.length, 0)} time entries
             </span>{" "}
             to them. Summary totals recompute automatically. This action is recorded in
             the audit log.

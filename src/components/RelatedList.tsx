@@ -14,10 +14,10 @@ import DataTable from "./DataTable";
 import RecordForm from "./RecordForm";
 
 /**
- * A time entry that has been billed sits behind a frozen invoice line: editing
- * its hours still moves the summary's rolled-up sub-total, but the invoice's
- * own subtotal — and any tax document issued from it — does not follow. There
- * is no DB trigger stopping this, so the warning is the guard.
+ * A time entry that has been billed sits behind a frozen invoice line. Editing
+ * its hours changes neither the invoice nor a closed month's totals, only the
+ * hours breakdown, which would then disagree with both. There is no DB trigger
+ * stopping this, so the warning is the guard.
  */
 function isBilled(row: Record<string, unknown> | undefined, object: string) {
   return object === "time_entries" && !!row?.invoice_id;
@@ -26,10 +26,16 @@ function isBilled(row: Record<string, unknown> | undefined, object: string) {
 export default function RelatedList({
   def,
   parentId,
+  refreshKey = 0,
+  closedMonth = false,
   onChanged,
 }: {
   def: RelatedListDef;
   parentId: string;
+  /** Changes when the page reloads: these rows may have changed elsewhere. */
+  refreshKey?: number;
+  /** The parent is an invoiced or paid month, which takes no more hours. */
+  closedMonth?: boolean;
   // Notifies the parent page after a child record is saved — needed when DB
   // triggers roll child values up into the parent (e.g. quote totals).
   onChanged?: () => void;
@@ -106,7 +112,7 @@ export default function RelatedList({
     return () => {
       cancelled = true;
     };
-  }, [def, parentId, reload]);
+  }, [def, parentId, reload, refreshKey]);
 
   /* Sorting is client-side over the (capped) loaded rows. Lookups sort by the
      label the user can actually see — the stored value is an opaque id. */
@@ -193,13 +199,16 @@ export default function RelatedList({
         </div>
         {/* Junction-backed lists are derived from other data, and a child
             whose every field is read-only (the email log) is written by the
-            system — neither has a meaningful record to create from here. */}
-        {!def.through && childDef.fields.some((f) => !f.hidden && !f.readOnly) && (
-          <Button variant="ghost" onClick={() => setShowForm(true)} className="!px-3 !py-1.5">
-            <Plus size={14} strokeWidth={2} />
-            Add
-          </Button>
-        )}
+            system — neither has a meaningful record to create from here. A
+            closed month takes no more hours; late ones go to the next. */}
+        {!def.through &&
+          !(closedMonth && def.object === "time_entries") &&
+          childDef.fields.some((f) => !f.hidden && !f.readOnly) && (
+            <Button variant="ghost" onClick={() => setShowForm(true)} className="!px-3 !py-1.5">
+              <Plus size={14} strokeWidth={2} />
+              Add
+            </Button>
+          )}
       </div>
 
       {rows.length === 0 ? (
@@ -234,14 +243,12 @@ export default function RelatedList({
           onClose={() => closeBilled(false)}
         >
           <p>
-            These hours are on an invoice. Changing them moves this summary's
-            totals, but the invoice keeps the amount it was generated with — and
-            so does any tax document issued from it.
+            These hours are on an invoice. Changing them does not change the
+            invoice, and once the month is invoiced its totals stay as billed
+            too. Only the hours breakdown changes, so it would no longer match
+            what the client was charged.
           </p>
-          <p>
-            Fix the invoice too, or the two will disagree. Later edits in this
-            list won't ask again.
-          </p>
+          <p>Later edits in this list won't ask again.</p>
         </ConfirmModal>
       )}
 

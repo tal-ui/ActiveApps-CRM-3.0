@@ -14,7 +14,13 @@ interface Stats {
   outstanding: number;
 }
 
-export default function AccountInsights({ accountId }: { accountId: string }) {
+export default function AccountInsights({
+  accountId,
+  refreshKey,
+}: {
+  accountId: string;
+  refreshKey: number;
+}) {
   const [stats, setStats] = useState<Stats | null>(null);
   const oppsOn = useObjectOn("opportunities");
 
@@ -59,7 +65,7 @@ export default function AccountInsights({ accountId }: { accountId: string }) {
       });
     }
     load();
-  }, [accountId, oppsOn]);
+  }, [accountId, oppsOn, refreshKey]);
 
   if (!stats) return null;
 

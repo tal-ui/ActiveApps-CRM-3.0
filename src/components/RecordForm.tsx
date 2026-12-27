@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { OBJECTS, recordTitle, type FieldDef } from "../lib/objects";
@@ -6,6 +6,7 @@ import { dateToMs, msToDateInput } from "../lib/format";
 import { invalidateLookup, useLookupOptions, type LookupOption } from "../lib/lookups";
 import { useAuth } from "../lib/auth";
 import { useObjectFilter } from "../lib/visibility";
+import { isClosedMonth } from "../lib/monthlySummary";
 import {
   fetchValueRows,
   missingRequired,
@@ -217,13 +218,12 @@ export default function RecordForm({
     (async () => {
       const { data } = await supabase
         .from("tasks")
-        .select("project_id, account_id, name, estimated_hours")
+        .select("project_id, name, estimated_hours")
         .eq("id", String(taskId))
         .maybeSingle();
       if (cancelled || !data) return;
       const task = data as unknown as {
         project_id: string | null;
-        account_id: string | null;
         name: string | null;
         estimated_hours: number | string | null;
       };
@@ -235,40 +235,6 @@ export default function RecordForm({
           prev.duration ||
           (task.estimated_hours != null ? String(task.estimated_hours) : ""),
       }));
-
-      // Suggest the account's current-month summary, else its most recent.
-      // Never auto-create a summary from a form open.
-      if (!task.account_id) return;
-      const nowDate = new Date();
-      const year = String(nowDate.getFullYear());
-      const month = String(nowDate.getMonth() + 1).padStart(2, "0");
-      let summaryId = "";
-      const { data: cur } = await supabase
-        .from("monthly_summaries")
-        .select("id")
-        .eq("account_id", task.account_id)
-        .eq("year", year)
-        .eq("month", month)
-        .limit(1)
-        .maybeSingle();
-      if (cur?.id) {
-        summaryId = String(cur.id);
-      } else {
-        const { data: latest } = await supabase
-          .from("monthly_summaries")
-          .select("id")
-          .eq("account_id", task.account_id)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        if (latest?.id) summaryId = String(latest.id);
-      }
-      if (cancelled || !summaryId) return;
-      setValues((prev) =>
-        prev.monthly_summary_id
-          ? prev
-          : { ...prev, monthly_summary_id: summaryId },
-      );
     })();
     return () => {
       cancelled = true;
@@ -276,6 +242,52 @@ export default function RecordForm({
     // mount-time prefill only
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The month a new entry is billed under follows its own date and client: the
+  // open month they name, or none. A month picked by hand, or handed in by the
+  // month page, is left alone. Never creates a month from an open form, and
+  // never suggests a closed one, which would refuse the entry on save.
+  const monthPicked = useRef(!!values.monthly_summary_id);
+  const isNewEntry = !isEdit && object === "time_entries";
+  const entryDate = isNewEntry ? String(values.date ?? "") : "";
+  const entryProject = isNewEntry ? String(values.project_id ?? "") : "";
+  useEffect(() => {
+    if (!isNewEntry || monthPicked.current) return;
+    let cancelled = false;
+    const suggest = (id: string) => {
+      if (cancelled || monthPicked.current) return;
+      setValues((prev) =>
+        prev.monthly_summary_id === id ? prev : { ...prev, monthly_summary_id: id },
+      );
+    };
+    if (!entryDate || !entryProject) {
+      suggest("");
+      return;
+    }
+    (async () => {
+      const { data: project } = await supabase
+        .from("projects")
+        .select("account_id")
+        .eq("id", entryProject)
+        .maybeSingle();
+      const accountId = (project as { account_id: string | null } | null)?.account_id;
+      if (!accountId) return suggest("");
+      const [year, month] = entryDate.split("-");
+      const { data: months } = await supabase
+        .from("monthly_summaries")
+        .select("id, status")
+        .eq("account_id", accountId)
+        .eq("year", year)
+        .eq("month", month)
+        .eq("is_deleted", false)
+        .limit(1);
+      const found = (months ?? [])[0] as { id: string; status: string | null } | undefined;
+      suggest(found && !isClosedMonth(found.status) ? found.id : "");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isNewEntry, entryDate, entryProject]);
 
   // Custom fields (EAV)
   const { defs: customDefs } = useCustomFields(object);
@@ -482,6 +494,7 @@ export default function RecordForm({
                     f.dependsOn ? String(values[f.dependsOn.field] ?? "") : undefined
                   }
                   onChange={(v) => {
+                    if (f.name === "monthly_summary_id") monthPicked.current = true;
                     set(f.name, v);
                     // User changed a parent field — reset its dependents
                     for (const other of formFields) {
