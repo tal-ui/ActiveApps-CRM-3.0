@@ -484,18 +484,17 @@ export default function TimeTrackingPage() {
       {elsewhere.length > 0 && (
         <Modal title="Some hours are on another month" onClose={() => setElsewhere([])}>
           <div className="text-sm text-[var(--text-mid)] space-y-3">
-            {elsewhere.map(({ month: m, entries }) => (
-              <p key={m.id}>
-                <span className="text-[var(--foreground)]">
-                  {fmtHoursExact(
-                    entries.reduce((sum, e) => sum + Number(e.duration ?? 0), 0),
-                  )}
-                </span>{" "}
-                dated {monthLabel(...(month.split("-") as [string, string]))}{" "}
-                {entries.length === 1 ? "is" : "are"} on{" "}
-                <span className="text-[var(--foreground)]">{m.name}</span>.
-              </p>
-            ))}
+            {elsewhere.map(({ month: m, entries }) => {
+              const hours = entries.reduce((sum, e) => sum + Number(e.duration ?? 0), 0);
+              return (
+                <p key={m.id}>
+                  <span className="text-[var(--foreground)]">{fmtHoursExact(hours)}</span>{" "}
+                  dated {monthLabel(...(month.split("-") as [string, string]))}{" "}
+                  {hours === 1 ? "is" : "are"} on{" "}
+                  <span className="text-[var(--foreground)]">{m.name}</span>.
+                </p>
+              );
+            })}
             <p>Move them here, or leave them to be billed where they are?</p>
           </div>
           <div className="flex flex-wrap justify-end gap-3 mt-6">

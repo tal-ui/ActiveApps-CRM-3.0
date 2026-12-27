@@ -260,10 +260,10 @@ export default function RecordForm({
         prev.monthly_summary_id === id ? prev : { ...prev, monthly_summary_id: id },
       );
     };
-    if (!entryDate || !entryProject) {
-      suggest("");
-      return;
-    }
+    // Cleared while the new answer loads: a quick save should leave the month
+    // empty, which the month page points out, not keep the previous one.
+    suggest("");
+    if (!entryDate || !entryProject) return;
     (async () => {
       const { data: project } = await supabase
         .from("projects")

@@ -355,7 +355,7 @@ export default function MonthCard({
       {!closed && outside.length > 0 && (
         <p className="text-xs text-[var(--warning)] mt-3">
           {fmtHoursExact(sumHours(outside))} on this month{" "}
-          {outside.length === 1 ? "is" : "are"} dated outside {label}.
+          {sumHours(outside) === 1 ? "is" : "are"} dated outside {label}.
         </p>
       )}
 
