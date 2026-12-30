@@ -211,32 +211,27 @@ export const HELP: Record<string, HelpTopic> = {
   "/settings/invoicing": {
     title: "Tax Invoicing",
     body: `
-      Everything needed to issue a legally-formed Israeli tax invoice: the VAT
-      rate, who is issuing, and the provider that allocates the number.
+      The VAT rate and business details the CRM uses, and the key it reads your
+      tax invoices with.
 
-      These details appear on every invoice PDF and are sent to the provider
-      when a document is issued.
+      Tax invoices are issued in Morning (formerly Green Invoice), not from the
+      CRM. Morning gives each one its legal number and, when the law asks for
+      it, its allocation number (מספר הקצאה).
 
-      ## Business type
-      An *Osek Patur* issues receipts, not tax invoices. The setting decides
-      which document type is requested, so it has to match your actual
-      registration.
+      ## Connecting Morning
+      Create an API key in your Morning account under its developer tools, then
+      paste the key ID and secret here. The CRM uses it only to find invoices
+      you already issued and to fetch their PDFs.
 
-      ## Connecting Green Invoice
-      Issuing through Green Invoice gives each invoice a legal document number
-      and an allocation number (מספר הקצאה). Create an API key under
-      **Settings → Developer Tools** in your Green Invoice account, then paste
-      the key ID and secret here.
+      The key is stored on the server and never sent back to the browser.
+      **Test** counts the tax invoices the key can see, or says why it cannot.
 
-      Credentials are stored server-side and are never sent back to the
-      browser. **Test** only exchanges them for a token — it issues nothing.
-      **Preview** sends the real document payload and gets back a watermarked
-      copy, which is how you check an invoice before a number is allocated to
-      it.
+      Without a working key nothing is blocked: an invoice can be typed in and
+      its PDF added by hand.
 
-      Once a document is issued the invoice is frozen: amounts and line items
-      can no longer change, because a tax document has already been reported
-      against them.
+      ## After an invoice has its number
+      Its amounts and lines can no longer change, because a tax document has
+      already been reported with them.
     `,
   },
 

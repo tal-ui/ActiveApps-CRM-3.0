@@ -1,5 +1,9 @@
 // send-summary-email — emails a client the month's paperwork: the hours
-// breakdown the CRM renders, and the legal tax document Green Invoice issued.
+// breakdown the CRM renders, and the legal tax document Morning issued
+// (Morning is the current name of Green Invoice, חשבונית ירוקה).
+//
+// It also answers two read-only questions about Morning for the browser, which
+// never holds the API key: which documents exist, and what is this one's PDF.
 //
 // Deploy with verify_jwt = true. Beyond that this function checks the caller is
 // an admin: issuing a document to yourself is one thing, mailing a client on
@@ -34,6 +38,11 @@ function json(status: number, body: unknown): Response {
 }
 
 const API_BASE = "https://api.greeninvoice.co.il/api/v1";
+/** Logging in moved to its own address; everything else stayed on API_BASE. */
+const LOGIN_URL = "https://api.morning.co/idp/v1/oauth/token";
+/** חשבונית מס, a tax invoice. */
+const DOC_TAX_INVOICE = 305;
+const PROVIDER_TIMEOUT_MS = 15_000;
 /** Gmail refuses anything past 25 MB, and does it opaquely. Stop earlier. */
 const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
 
@@ -65,8 +74,19 @@ interface SendRequest {
   testTo?: string;
   /** Do everything except hand the message to Gmail. */
   dryRun?: boolean;
-  /** Diagnostic: report the shape of existing Green Invoice documents. */
-  probe?: boolean;
+  /**
+   * Send the finished email to the caller's own address and nobody else. It
+   * leaves no trace: not in the email log, and not on the month.
+   */
+  testCopy?: boolean;
+  /** List documents that exist at Morning. Reads only. */
+  listDocuments?: {
+    types?: number[];
+    fromDate?: string; // YYYY-MM-DD
+    toDate?: string;
+  };
+  /** Fetch and store the PDF of an invoice's Morning document. */
+  fetchPdf?: { invoiceId?: string };
   summaryId?: string;
   to?: string[];
   cc?: string[];
@@ -77,11 +97,6 @@ interface SendRequest {
   hoursPdfFilename?: string;
   /** Escape hatch: a tax PDF downloaded by hand from the provider's web UI. */
   taxPdfBase64?: string;
-  /**
-   * Rehearsal only. Attaches the watermarked preview document instead of the
-   * legal one, and is refused for any recipient outside the issuer's domain.
-   */
-  usePreviewDocument?: boolean;
 }
 
 interface SmtpConfig {
@@ -119,40 +134,166 @@ async function getSmtpConfig(): Promise<SmtpConfig | null> {
   };
 }
 
-async function getGreenInvoiceToken(): Promise<string> {
+interface ProviderFailure {
+  status: number;
+  error: string;
+  detail?: string;
+}
+
+type Login = { token: string } | { failure: ProviderFailure };
+
+/**
+ * Exchange the stored API key for an access token (valid one hour, so one per
+ * request). Each way this can fail needs something different from the user, so
+ * each gets its own code. Neither the key nor the token is ever logged or
+ * returned; `detail` carries only Morning's own error name.
+ */
+async function morningLogin(): Promise<Login> {
   const { data } = await supabase
     .from("integrations")
     .select("connected, config")
     .eq("key", "green_invoice")
     .maybeSingle();
-  if (!data || data.connected !== true) return "";
-  const cfg = (data.config ?? {}) as Row;
+  const cfg = (data?.config ?? {}) as Row;
   const id = str(cfg.api_key_id);
   const secret = str(cfg.api_secret);
-  if (!id || !secret) return "";
+  if (!data || data.connected !== true || !id || !secret) {
+    return { failure: { status: 400, error: "not_configured" } };
+  }
+  let res: Response;
+  let body: Row = {};
   try {
-    const res = await fetch(`${API_BASE}/account/token`, {
+    res = await fetch(LOGIN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, secret }),
+      body: JSON.stringify({
+        grant_type: "client_credentials",
+        client_id: id,
+        client_secret: secret,
+      }),
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
-    if (!res.ok) return "";
-    const body = (await res.json()) as Row;
-    return str(body.token ?? body.jwt);
+    body = (await res.json().catch(() => ({}))) as Row;
   } catch {
-    return "";
+    return { failure: { status: 502, error: "morning_unreachable" } };
   }
+  const token = str(body.accessToken);
+  if (res.ok && token) return { token };
+  const reason = truncate(body.error, 60);
+  switch (reason) {
+    case "invalid_client":
+      return { failure: { status: 401, error: "invalid_key" } };
+    case "invalid_grant":
+      return { failure: { status: 401, error: "key_expired" } };
+    case "unauthorized_client":
+      return { failure: { status: 403, error: "no_api_access" } };
+  }
+  if (res.status >= 500 || res.status === 429) {
+    return { failure: { status: 502, error: "morning_unreachable" } };
+  }
+  return {
+    failure: {
+      status: 502,
+      error: "morning_login_failed",
+      detail: `Morning refused the login (HTTP ${res.status}${reason ? `, ${reason}` : ""}).`,
+    },
+  };
+}
+
+function failed(f: ProviderFailure): Response {
+  return json(f.status, {
+    error: f.error,
+    ...(f.detail ? { detail: f.detail } : {}),
+  });
+}
+
+/* ---------------------------------------------------------------------------
+ * Reading Morning's documents
+ * ------------------------------------------------------------------------- */
+
+const MAX_PAGES = 50;
+
+/** Every document matching the filter, across all result pages. */
+async function searchDocuments(
+  token: string,
+  filter: Row,
+): Promise<
+  { items: Row[]; complete: boolean } | { failure: ProviderFailure }
+> {
+  const found = new Map<string, Row>();
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    let body: Row;
+    try {
+      const res = await fetch(`${API_BASE}/documents/search`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ ...filter, page, pageSize: 100 }),
+        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+      });
+      if (!res.ok) {
+        return {
+          failure: {
+            status: 502,
+            error: "morning_search_failed",
+            detail: `Morning could not list documents (HTTP ${res.status}).`,
+          },
+        };
+      }
+      body = (await res.json()) as Row;
+    } catch {
+      return { failure: { status: 502, error: "morning_unreachable" } };
+    }
+    const items = (body.items ?? []) as Row[];
+    for (const d of items) found.set(str(d.id), d);
+    // `pages` is counted with the page size Morning actually used, which may be
+    // smaller than the one asked for.
+    if (items.length === 0 || page >= Number(body.pages ?? 1)) {
+      return { items: [...found.values()], complete: true };
+    }
+  }
+  return { items: [...found.values()], complete: false };
+}
+
+const agorot = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/** A document in the CRM's own terms: net before VAT, VAT as a percentage. */
+function describeDocument(d: Row): Row {
+  const total = Number(d.amount ?? 0) || 0;
+  const vat = Number(d.vat ?? 0) || 0;
+  // Morning writes 18% as 0.18. An exempt document can still carry the rate.
+  const rate = Number(d.vatRate ?? 0) || 0;
+  const client = (d.client ?? {}) as Row;
+  const data = (d.data ?? {}) as Row;
+  return {
+    id: str(d.id),
+    type: Number(d.type ?? 0),
+    number: str(d.number),
+    date: str(d.documentDate),
+    status: d.status == null ? null : Number(d.status),
+    clientId: str(client.id),
+    clientName: str(client.name),
+    currency: str(d.currency) || "ILS",
+    net: agorot(total - vat),
+    vatRate: vat === 0 ? 0 : agorot(rate < 1 ? rate * 100 : rate),
+    vat: agorot(vat),
+    total: agorot(total),
+    allocationNumber:
+      str(data.taxAuthorityConfirmationNumber) || str(d.allocationNumber) || null,
+  };
 }
 
 /* ---------------------------------------------------------------------------
  * Retrieving the issued document's PDF
  *
  * The client's email carries the legal document itself, so we need its bytes,
- * not a link. Which endpoint yields them is genuinely unknown: the vendor's
- * reference is not machine-readable and no document has ever been issued
- * through this integration. So every plausible shape is tried in turn and each
- * attempt is reported, because the log is what makes the first real failure
- * diagnosable in one pass.
+ * not a link. Checked against this account's real documents: download/links
+ * answers with { he, origin }, and those signed links serve the PDF with no
+ * auth header. The others are fallbacks, ordered by trustworthiness. Each
+ * attempt is logged, because that is what makes a failure diagnosable in one
+ * pass.
  * ------------------------------------------------------------------------- */
 
 /**
@@ -205,6 +346,7 @@ async function giGet(token: string, path: string): Promise<Row | null> {
   try {
     const res = await fetch(`${API_BASE}${path}`, {
       headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
     if (!res.ok) return null;
     return (await res.json()) as Row;
@@ -221,7 +363,9 @@ async function getPdfFromUrl(
   try {
     // No Authorization header — these are signed links, and sending a bearer
     // token to a redirect target would leak it.
-    const res = await fetch(url);
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
     if (!res.ok) {
       attempts.push(`${label} -> HTTP ${res.status}`);
       return null;
@@ -242,38 +386,32 @@ async function getPdfFromUrl(
 }
 
 /**
- * Recover the provider's document id from its number. issue-invoice guesses
- * the id lives at `doc.id`; if the real response nests it, external_doc_id
- * lands null and both id-based strategies are dead on arrival. This is the way
- * back, and it costs one call.
+ * Recover a tax invoice's document id from its number, for invoices typed in by
+ * hand. Only an exact match counts: taking the nearest result instead would put
+ * another client's invoice in this client's email.
  */
 async function findDocumentId(token: string, number: string): Promise<string> {
-  try {
-    const res = await fetch(`${API_BASE}/documents/search`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ pageSize: 10, page: 1, number }),
-    });
-    if (!res.ok) return "";
-    const body = (await res.json()) as Row;
-    const items = (body.items ?? body.data ?? []) as Row[];
-    const hit = items.find((d) => String(d.number ?? "") === number);
-    return str(hit?.id ?? items[0]?.id ?? "");
-  } catch {
-    return "";
-  }
+  if (!/^\d+$/.test(number)) return "";
+  const res = await searchDocuments(token, {
+    number: Number(number),
+    type: [DOC_TAX_INVOICE],
+  });
+  if ("failure" in res) return "";
+  const hits = res.items.filter(
+    (d) => str(d.number) === number && Number(d.type) === DOC_TAX_INVOICE,
+  );
+  return hits.length === 1 ? str(hits[0].id) : "";
 }
 
 interface PdfResult {
   bytes?: Uint8Array;
   source?: string;
   attempts: string[];
+  /** Why Morning could not be asked, when that is what stopped us. */
+  failure?: ProviderFailure;
 }
 
-async function fetchTaxPdf(token: string, invoice: Row): Promise<PdfResult> {
+async function fetchTaxPdf(invoice: Row): Promise<PdfResult> {
   const attempts: string[] = [];
   const number = str(invoice.external_doc_number);
   let id = str(invoice.external_doc_id);
@@ -293,10 +431,13 @@ async function fetchTaxPdf(token: string, invoice: Row): Promise<PdfResult> {
     attempts.push("storage cache -> miss");
   }
 
-  if (!token) {
-    attempts.push("green invoice not connected");
-    return { attempts };
+  // Only now: a stored PDF must keep working when the key does not.
+  const login = await morningLogin();
+  if ("failure" in login) {
+    attempts.push(`login -> ${login.failure.error}`);
+    return { attempts, failure: login.failure };
   }
+  const token = login.token;
 
   if (!id && number) {
     id = await findDocumentId(token, number);
@@ -360,22 +501,26 @@ async function cacheTaxPdf(
   invoiceId: string,
   number: string,
   bytes: Uint8Array,
-): Promise<void> {
+): Promise<boolean> {
   const safe = (number || "tax-document").replace(/[^\w.-]+/g, "_");
   const path = `invoices/${invoiceId}/${safe}.pdf`;
   const { error } = await supabase.storage
     .from("attachments")
     .upload(path, bytes, { contentType: "application/pdf", upsert: true });
-  if (error) return;
-  await supabase
+  if (error) return false;
+  const { error: saveError } = await supabase
     .from("invoices")
     .update({ doc_pdf_path: path, doc_pdf_fetched_at: Date.now() })
     .eq("id", invoiceId);
+  return !saveError;
 }
 
 /* ---------------------------------------------------------------------------
  * Transport
  * ------------------------------------------------------------------------- */
+
+const INVOICE_PDF_COLUMNS =
+  "id, invoice_number, external_doc_id, external_doc_number, external_doc_url, doc_pdf_path, provider_response";
 
 interface Attachment {
   filename: string;
@@ -437,64 +582,74 @@ Deno.serve(async (req: Request) => {
     const actorEmail = str((profile as Row | null)?.email);
     const actorId = str((profile as Row | null)?.id);
 
-    // Diagnostic: what do this account's existing Green Invoice documents
-    // look like? Verifies the retrieval strategies without issuing anything.
-    // Key names and link shapes only — never document contents.
-    //
-    // Deliberately ahead of the SMTP check: this asks the provider a question
-    // and sends no mail, so it must work before an app password exists.
-    if (body.probe === true) {
-      const token = await getGreenInvoiceToken();
-      if (!token) return json(400, { error: "not_configured" });
-      const res = await fetch(`${API_BASE}/documents/search`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ pageSize: 5, page: 1 }),
+    // Both questions for Morning come ahead of the SMTP check: they send no
+    // mail, so they must work before an app password exists.
+    if (body.listDocuments) {
+      const q = body.listDocuments;
+      const day = /^\d{4}-\d{2}-\d{2}$/;
+      const types = Array.isArray(q.types) ? q.types : [DOC_TAX_INVOICE];
+      if (
+        types.some((t) => !Number.isInteger(t)) ||
+        (q.fromDate && !day.test(q.fromDate)) ||
+        (q.toDate && !day.test(q.toDate))
+      ) {
+        return json(400, { error: "bad_request" });
+      }
+      const login = await morningLogin();
+      if ("failure" in login) return failed(login.failure);
+      const res = await searchDocuments(login.token, {
+        type: types,
+        ...(q.fromDate ? { fromDate: q.fromDate } : {}),
+        ...(q.toDate ? { toDate: q.toDate } : {}),
       });
-      if (!res.ok) {
-        return json(502, {
-          error: "probe_failed",
-          detail: truncate(await res.text(), 800),
+      if ("failure" in res) return failed(res.failure);
+      const documents = res.items
+        .map(describeDocument)
+        .sort(
+          (a, b) =>
+            str(b.date).localeCompare(str(a.date)) ||
+            Number(b.number) - Number(a.number),
+        );
+      return json(200, { ok: true, documents, complete: res.complete });
+    }
+
+    if (body.fetchPdf) {
+      const invoiceId = str(body.fetchPdf.invoiceId);
+      if (!invoiceId) return json(400, { error: "bad_request" });
+      const { data: row } = await supabase
+        .from("invoices")
+        .select(INVOICE_PDF_COLUMNS)
+        .eq("id", invoiceId)
+        .eq("is_deleted", false)
+        .maybeSingle();
+      if (!row) return json(404, { error: "not_found" });
+      const target = row as Row;
+      if (!str(target.external_doc_number)) {
+        return json(409, { error: "not_issued" });
+      }
+      const found = await fetchTaxPdf(target);
+      if (!found.bytes) {
+        return found.failure
+          ? failed(found.failure)
+          : json(502, {
+            error: "tax_pdf_unavailable",
+            detail: found.attempts.join("; "),
+          });
+      }
+      if (
+        found.source !== "cached" &&
+        !(await cacheTaxPdf(
+          invoiceId,
+          str(target.external_doc_number),
+          found.bytes,
+        ))
+      ) {
+        return json(500, {
+          error: "pdf_not_stored",
+          detail: "The PDF was found but could not be stored. Try again.",
         });
       }
-      const found = (await res.json()) as Row;
-      const items = ((found.items ?? found.data ?? []) as Row[]).slice(0, 3);
-      const report: Row[] = [];
-      for (const item of items) {
-        const id = str(item.id);
-        const links = id
-          ? await giGet(token, `/documents/${id}/download/links`)
-          : null;
-        const full = id ? await giGet(token, `/documents/${id}`) : null;
-        const linkUrl = linkFrom(links);
-        let linkFetch: string | null = null;
-        if (linkUrl) {
-          const probeAttempts: string[] = [];
-          await getPdfFromUrl(linkUrl, probeAttempts, "link");
-          linkFetch = probeAttempts[0] ?? null;
-        }
-        report.push({
-          searchKeys: Object.keys(item).sort(),
-          id,
-          number: str(item.number ?? item.docNumber ?? ""),
-          type: item.type ?? null,
-          downloadLinksKeys: links ? Object.keys(links).sort() : null,
-          downloadLinksUrl: truncate(linkUrl, 100) || null,
-          linkFetch,
-          documentKeys: full ? Object.keys(full).sort() : null,
-          documentUrl: truncate(documentUrl(full ?? {}), 100) || null,
-        });
-      }
-      return json(200, {
-        ok: true,
-        probe: true,
-        searchResponseKeys: Object.keys(found).sort(),
-        total: found.total ?? null,
-        documents: report,
-      });
+      return json(200, { ok: true, source: found.source });
     }
 
     // Nullable on purpose: a dry run resolves attachments and sends nothing,
@@ -560,15 +715,25 @@ Deno.serve(async (req: Request) => {
       return json(400, { error: "bad_request" });
     }
 
-    const to = cleanAddresses(body.to);
-    const cc = cleanAddresses(body.cc);
-    const bcc = cleanAddresses(body.bcc);
-    if (cfg?.default_bcc && !bcc.includes(cfg.default_bcc)) {
+    // A test copy is the real email with the real attachments, addressed to the
+    // sender alone. Whatever recipients came along are dropped, not filtered.
+    const testCopy = body.testCopy === true;
+    if (testCopy && !EMAIL_RE.test(actorEmail)) {
+      return json(422, { error: "no_own_address" });
+    }
+    const to = testCopy ? [actorEmail] : cleanAddresses(body.to);
+    const cc = testCopy ? [] : cleanAddresses(body.cc);
+    const bcc = testCopy ? [] : cleanAddresses(body.bcc);
+    if (!testCopy && cfg?.default_bcc && !bcc.includes(cfg.default_bcc)) {
       // Gmail does not file SMTP submissions in Sent, so this copy is both the
       // archive and the human-checkable proof the message really went.
       bcc.push(cfg.default_bcc);
     }
-    if (to.length === 0) return json(422, { error: "no_recipients" });
+    // A dry run only asks whether the attachments resolve, which has nothing to
+    // do with whether an address has been typed yet.
+    if (to.length === 0 && body.dryRun !== true) {
+      return json(422, { error: "no_recipients" });
+    }
 
     const { data: summary } = await supabase
       .from("monthly_summaries")
@@ -579,9 +744,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: invoice } = await supabase
       .from("invoices")
-      .select(
-        "id, invoice_number, external_doc_id, external_doc_number, external_doc_url, doc_pdf_path, provider_response",
-      )
+      .select(INVOICE_PDF_COLUMNS)
       .eq("monthly_summary_id", summaryId)
       .eq("is_deleted", false)
       .maybeSingle();
@@ -589,8 +752,7 @@ Deno.serve(async (req: Request) => {
 
     const inv = invoice as Row;
     const docNumber = str(inv.external_doc_number);
-    const previewMode = body.usePreviewDocument === true;
-    if (!docNumber && !previewMode && !body.taxPdfBase64) {
+    if (!docNumber && !body.taxPdfBase64) {
       return json(409, { error: "not_issued" });
     }
 
@@ -623,63 +785,16 @@ Deno.serve(async (req: Request) => {
         bytes: bytes.length,
         source: "manual_upload",
       });
-    } else if (previewMode) {
-      // Rehearsal path: the watermarked preview stands in for the legal
-      // document so the two-attachment shape can be exercised end to end.
-      // Hard-gated to the issuer's own domain — this must never reach a client.
-      const domain = cfg?.from_address.split("@")[1] ?? "";
-      const outside = [...to, ...cc].filter(
-        (a) => a !== actorEmail && !(domain && a.endsWith(`@${domain}`)),
-      );
-      if (outside.length > 0) {
-        return json(422, {
-          error: "preview_recipient_refused",
-          detail: `A watermarked preview document may only be sent to your own domain. Refused: ${outside.join(", ")}`,
-        });
-      }
-      // Delegated to issue-invoice rather than rebuilt here: buildDocumentPayload
-      // is the single place that knows how to describe a document, and a second
-      // copy would make previewing prove nothing.
-      const fn = await fetch(
-        `${Deno.env.get("SUPABASE_URL")}/functions/v1/issue-invoice`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: authHeader,
-          },
-          body: JSON.stringify({ preview: true, invoiceId: inv.id }),
-        },
-      );
-      if (!fn.ok) {
-        return json(502, {
-          error: "tax_pdf_unavailable",
-          detail: truncate(await fn.text(), 500),
-        });
-      }
-      const previewBody = (await fn.json()) as Row;
-      const b64 = str(previewBody.pdfBase64);
-      if (!b64) {
-        return json(502, {
-          error: "tax_pdf_unavailable",
-          detail: "The preview returned no document.",
-        });
-      }
-      attachments.push({
-        filename: `PREVIEW-Tax-Invoice-${str(inv.invoice_number)}.pdf`,
-        content: b64,
-        bytes: Math.floor((b64.length * 3) / 4),
-        source: "preview",
-      });
     } else {
-      const token = await getGreenInvoiceToken();
-      const found = await fetchTaxPdf(token, inv);
+      const found = await fetchTaxPdf(inv);
       attemptLog.push(...found.attempts);
       if (!found.bytes) {
-        return json(502, {
-          error: "tax_pdf_unavailable",
-          detail: found.attempts.join("; "),
-        });
+        return found.failure
+          ? failed(found.failure)
+          : json(502, {
+            error: "tax_pdf_unavailable",
+            detail: found.attempts.join("; "),
+          });
       }
       if (found.source !== "cached") {
         await cacheTaxPdf(str(inv.id), docNumber, found.bytes);
@@ -748,6 +863,21 @@ Deno.serve(async (req: Request) => {
       sendError = truncate((e as Error)?.message ?? String(e), 500);
     } finally {
       transport.close();
+    }
+
+    if (testCopy) {
+      if (!sendError) {
+        return json(200, {
+          ok: true,
+          testCopy: true,
+          messageId,
+          to,
+          attachments: manifest,
+        });
+      }
+      return isAuthFailure(sendError)
+        ? json(401, { error: "smtp_invalid_key", detail: sendError })
+        : json(502, { error: "smtp_failed", detail: sendError });
     }
 
     // Logged on both outcomes, with the service role, so a browser that dies

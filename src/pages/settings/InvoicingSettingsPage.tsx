@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Check, Receipt } from "lucide-react";
-import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import { insertAudit } from "../../lib/audit";
+import { describeFunctionError } from "../../lib/functionError";
 import {
   DEFAULT_VAT_RATE,
   fetchWorkspaceSettings,
@@ -21,9 +21,8 @@ import {
 import HelpButton from "../../components/HelpButton";
 
 /**
- * Everything needed to issue a legal Israeli tax invoice, in one place: the
- * VAT rate and issuer identity that print on the document, and the credentials
- * for the provider that allocates its legal number.
+ * The VAT rate and issuer identity that print on the CRM's own documents, and
+ * the key for reading tax invoices from Morning, which is where they are issued.
  */
 export default function InvoicingSettingsPage() {
   const { profile } = useAuth();
@@ -40,9 +39,9 @@ export default function InvoicingSettingsPage() {
   const [issuerEmail, setIssuerEmail] = useState("");
   const [issuerBusinessType, setIssuerBusinessType] = useState("osek_murshe");
 
-  // Green Invoice — integrations row key = "green_invoice". Invariant: only
-  // id/connected are ever read here; the stored secret is written but never
-  // selected by the browser and never rendered.
+  // Morning, formerly Green Invoice — integrations row key = "green_invoice".
+  // Invariant: only id/connected are ever read here; the stored secret is
+  // written but never selected by the browser and never rendered.
   const [giRowId, setGiRowId] = useState<string | null>(null);
   const [giConnected, setGiConnected] = useState(false);
   const [giKeyId, setGiKeyId] = useState("");
@@ -173,43 +172,34 @@ export default function InvoicingSettingsPage() {
       action: "settings_update",
       entity_type: "integration",
       entity_id: idForAudit,
-      summary: "Green Invoice credentials updated",
+      summary: "Morning API key updated",
     });
   }
 
+  // Lists the real documents rather than only logging in: a key can be accepted
+  // and still not be allowed to read anything.
   async function testGi() {
     setGiBusy(true);
     setGiError("");
     setGiNote("");
-    const { error: e } = await supabase.functions.invoke("issue-invoice", {
-      body: { test: true },
-    });
+    const { data, error: e } = await supabase.functions.invoke(
+      "send-summary-email",
+      { body: { listDocuments: {} } },
+    );
     setGiBusy(false);
-    if (!e) {
-      setGiNote("Green Invoice accepted the credentials.");
+    if (e) {
+      setGiError(await describeFunctionError(e));
       return;
     }
-    if (e instanceof FunctionsHttpError) {
-      let body: { error?: string; detail?: string } | null = null;
-      try {
-        body = (await e.context.json()) as { error?: string; detail?: string };
-      } catch {
-        /* error body wasn't JSON */
-      }
-      if (body?.error === "not_configured") {
-        setGiNote("Not configured yet — save an API key and secret first.");
-        return;
-      }
-      if (body?.error === "invalid_key") {
-        setGiNote(
-          "Green Invoice rejected these credentials — check the key ID and secret.",
-        );
-        return;
-      }
-      setGiError(`Test failed: ${body?.detail ?? e.message}`);
+    const res = data as { documents?: unknown[]; complete?: boolean } | null;
+    if (!Array.isArray(res?.documents)) {
+      setGiError("The test gave no clear answer. Try again in a minute.");
       return;
     }
-    setGiError(`Test failed: ${String((e as Error).message ?? e)}`);
+    const n = res.documents.length;
+    setGiNote(
+      `Connected. ${res.complete === false ? "More than " : ""}${n} tax ${n === 1 ? "invoice" : "invoices"} found in Morning.`,
+    );
   }
 
   async function disconnectGi() {
@@ -239,7 +229,7 @@ export default function InvoicingSettingsPage() {
       action: "settings_update",
       entity_type: "integration",
       entity_id: giRowId,
-      summary: "Green Invoice disconnected",
+      summary: "Morning disconnected",
     });
   }
 
@@ -367,7 +357,7 @@ export default function InvoicingSettingsPage() {
       <section className="bg-[var(--card)] border border-[var(--border-soft)] rounded-[var(--radius-lg)] p-5 space-y-4 mt-6">
         <div className="flex items-center justify-between">
           <h3 className="font-[var(--font-heading)] font-semibold text-sm text-[var(--foreground)]">
-            Green Invoice (חשבונית ירוקה)
+            Morning (חשבונית ירוקה)
           </h3>
           <p className="label-mono flex items-center gap-2">
             {giConnected ? (
@@ -380,6 +370,10 @@ export default function InvoicingSettingsPage() {
             )}
           </p>
         </div>
+        <p className="text-sm text-[var(--text-mid)]">
+          You issue tax invoices in Morning. This key lets the CRM find them and
+          fetch their PDFs. It never issues anything.
+        </p>
         {giConnected && (
           <p className="text-sm text-[var(--text-mid)]">
             API secret: <span className="font-[var(--font-mono)]">••••••••</span>
@@ -433,7 +427,7 @@ export default function InvoicingSettingsPage() {
             onClick={testGi}
             disabled={giBusy || !giConnected}
           >
-            Test
+            {giBusy ? "Working…" : "Test"}
           </Button>
           {giConnected && (
             <Button
@@ -449,7 +443,7 @@ export default function InvoicingSettingsPage() {
 
       {showGiDisconnect && (
         <ConfirmModal
-          title="Disconnect Green Invoice"
+          title="Disconnect Morning"
           confirmLabel="Disconnect"
           destructive
           busy={giBusy}
@@ -457,9 +451,9 @@ export default function InvoicingSettingsPage() {
           onClose={() => setShowGiDisconnect(false)}
         >
           <p>
-            This removes the stored Green Invoice credentials. Invoices already
-            issued keep their document numbers, but no new tax invoices can be
-            issued until credentials are added again.
+            This removes the stored API key. Linked invoices and stored PDFs
+            stay. Until a key is added again, new invoices have to be typed in
+            and their PDFs added by hand.
           </p>
         </ConfirmModal>
       )}
